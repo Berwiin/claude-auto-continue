@@ -1,46 +1,75 @@
-# Claude Auto Continue
+<div align="center">
 
-A small Tampermonkey userscript for Claude.ai. It detects the usage-limit reset time and can send `continue` 60 seconds later.
+# ⏳ Claude Auto Continue
 
-![Claude Auto Continue interface preview](./assets/claude-auto-continue-final-preview.svg)
+**Hit the usage limit? Go grab a coffee. Your chat picks up again after the reset.**
 
-## Features
+A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit reset time and sends `continue` for you one minute later.
 
-- Detects the reset time shown in Claude's usage-limit notice.
-- Optionally sends `continue` 60 seconds after the reset.
-- Includes a manual send button.
-- Keeps the message composer untouched if it already contains text.
-- Provides six interface languages: English, Czech, Spanish, German, French and Chinese.
+[![Install](https://img.shields.io/badge/Install-userscript-d97706?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js)
 
-## Installation
+[![License: MIT](https://img.shields.io/badge/license-MIT-303541)](./LICENSE)
+![Languages](https://img.shields.io/badge/languages-6-303541)
+![Dependencies](https://img.shields.io/badge/dependencies-none-303541)
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Open the [userscript](https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js).
-3. Confirm the installation in Tampermonkey.
-4. Open or refresh [Claude.ai](https://claude.ai/).
+<img src="./assets/claude-auto-continue-final-preview.svg" alt="Illustration of the Claude Auto Continue panel in the bottom right corner of Claude.ai" width="850">
 
-## Usage
+</div>
 
-Use the floating panel in Claude to enable or disable automatic continuation, select a language, or send `continue` manually.
+## ✨ Features
 
-The reset time is interpreted using the browser's local timezone. Automatic sending is limited to the chat in which the reset was detected.
+| | |
+|---|---|
+| 🔎 **Reset detection** | Reads the reset time from Claude's usage limit notice |
+| ⏱️ **Automatic continue** | Sends `continue` 60 seconds after the reset |
+| 👆 **Manual button** | Sends `continue` right away with one click |
+| 🛡️ **Safe with drafts** | Sends nothing if you already have text in the message box |
+| 🎯 **Right chat only** | Sends automatically only in the chat where the reset was detected |
+| 🌍 **Six languages** | English, Čeština, Español, Deutsch, Français, 中文 |
 
-## Notes
+## 🚀 Installation
 
-This userscript interacts with Claude's page interface, which may change. Compatibility is not guaranteed, and message delivery should always be checked.
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
+2. Open the **[userscript](https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js)** and confirm the installation.
+3. Refresh [Claude.ai](https://claude.ai/). The panel appears in the bottom right corner.
 
-The browser and tab must remain open for the scheduled action to run. The script does not bypass usage limits or guarantee that Claude will be available immediately after a reset.
+## 🕹️ Usage
 
-## Privacy
+1. Tick **Enable automatic continue** in the panel. It is off by default.
+2. When you hit the limit, stay in that chat. The panel shows the detected reset and the scheduled send time.
+3. Leave the tab open and the computer awake. The script does the rest.
 
-The script runs locally in the browser on Claude.ai. Settings and reset information are stored in browser local storage; chat content is not sent to a third-party service.
+## ⚙️ How it works
 
-## Support
+```mermaid
+flowchart LR
+    A[Limit notice appears] --> B[Read reset time]
+    B --> C[Wait for reset + 60 s]
+    C --> D{Same chat and<br>empty message box?}
+    D -- Yes --> E[Send continue]
+    D -- No --> F[Send nothing]
+```
 
-Report bugs or compatibility issues in [GitHub Issues](https://github.com/Berwiin/claude-auto-continue/issues).
+The page is checked every 15 seconds, and times use your browser's local timezone.
 
-## License
+## ⚠️ Good to know
 
-[MIT](./LICENSE)
+- **It does not bypass usage limits.** It only waits for the reset, and sending `continue` counts towards your usage like any other message.
+- **The notice must be in English** with a 12 hour time, for example `Usage limit reached · Resets 3:50 AM`. The panel language does not affect this.
+- **Claude's interface can change.** If that breaks detection or sending, please open an issue.
 
-Unofficial community project. Not affiliated with or endorsed by Anthropic.
+## 🔒 Privacy
+
+Everything runs locally in your browser. The script makes no network requests of its own and has no analytics. Your settings, the detected reset time and the address of that chat are kept in the browser's local storage.
+
+## 🐛 Support
+
+Found a bug? [Open an issue](https://github.com/Berwiin/claude-auto-continue/issues) and include your browser and the exact wording of the limit notice.
+
+## 📄 License
+
+Released under the [MIT License](./LICENSE).
+
+<div align="center">
+<sub>Unofficial community project. Not affiliated with or endorsed by Anthropic.</sub>
+</div>
