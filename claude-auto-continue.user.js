@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.0.4
+// @version      1.0.5
 // @description  Detects Claude usage-limit reset and sends “continue” 60 seconds later.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
@@ -28,7 +28,7 @@ const get=(k,d='')=>{try{return localStorage.getItem(STORE+k)??d}catch{return d}
 const put=(k,v)=>{try{localStorage.setItem(STORE+k,String(v))}catch{}};
 let lang=get('language','en');if(!T[lang])lang='en';
 const t=k=>T[lang][k]||T.en[k]||k;
-let enabled=get('enabled','false')==='true', resetAt=Number(get('resetAt','0'))||0, resetChat=get('resetChat',''), timer=0, status=t('none'), panel=null;
+let enabled=get('enabled','false')==='true', resetAt=Number(get('resetAt','0'))||0, resetChat=get('resetChat',''), timer=0, detectionInterval=0, status=t('none'), panel=null;
 function parseReset(text){
 const timePattern=/(\d{1,2}):(\d{2})\s*(AM|PM)/i;
 const m=text.match(/Your\s+usage\s+limit\s+resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i)
@@ -67,7 +67,10 @@ setStatus(t('scheduled'));
 }
 function detect(){
 const found=parseReset(document.body?.innerText||'');
-if(found){if(found!==resetAt||resetChat!==location.href){resetAt=found;resetChat=location.href;put('resetAt',resetAt);put('resetChat',resetChat);put('done','');}schedule();}
+if(found){
+if(detectionInterval){clearInterval(detectionInterval);detectionInterval=0;}
+if(found!==resetAt||resetChat!==location.href){resetAt=found;resetChat=location.href;put('resetAt',resetAt);put('resetChat',resetChat);put('done','');}
+schedule();}
 else if(!resetAt||resetChat!==location.href)setStatus(t('none'));
 render();
 }
@@ -84,11 +87,11 @@ panel.querySelector('#cac-language').addEventListener('change',e=>{lang=e.target
 panel.querySelector('#cac-manual').addEventListener('click',sendMessage);render();
 }
 function init(){
-if(!document.body)return;mount();detect();
-// Deliberately use polling instead of observing the whole document.
-// The panel itself changes DOM text; a broad MutationObserver would observe
-// those changes too and could create a feedback loop that stalls Claude.
-setInterval(detect,15000);window.addEventListener('beforeunload',()=>clearTimeout(timer),{once:true});
+if(!document.body)return;mount();
+// Check the reset notice every 3 seconds until it is found.
+// Once found, detect() stops this interval and the one-shot send timer takes over.
+detectionInterval=setInterval(detect,3000);detect();
+window.addEventListener('beforeunload',()=>{clearTimeout(timer);clearInterval(detectionInterval);},{once:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
