@@ -1,74 +1,46 @@
 # Claude Auto Continue
 
-**A lightweight Tampermonkey helper for Claude.ai.** Detects Claude's usage-limit reset notice and, when enabled, sends the message **continue** 60 seconds after the displayed reset time.
+A small Tampermonkey userscript for Claude.ai. It detects the usage-limit reset time and can send `continue` 60 seconds later.
 
-A compact floating panel lets you switch automatic continuation on or off, choose the interface language, and send the command manually.
+![Claude Auto Continue interface preview](./assets/claude-auto-continue-final-preview.svg)
 
-**Six languages:** English · Čeština · Español · Deutsch · Français · 中文  
-Czech is the second option.
+## Features
 
-> Unofficial community project. Not affiliated with, endorsed by, or supported by Anthropic.
+- Detects the reset time shown in Claude's usage-limit notice.
+- Optionally sends `continue` 60 seconds after the reset.
+- Includes a manual send button.
+- Keeps the message composer untouched if it already contains text.
+- Provides six interface languages: English, Czech, Spanish, German, French and Chinese.
 
-## Install
+## Installation
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
-2. Open the [Claude Auto Continue installer](https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js).
-3. Confirm **Install** in Tampermonkey.
+1. Install [Tampermonkey](https://www.tampermonkey.net/).
+2. Open the [userscript](https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js).
+3. Confirm the installation in Tampermonkey.
 4. Open or refresh [Claude.ai](https://claude.ai/).
-5. Use the floating panel in the lower-right corner.
 
-Tampermonkey can check for updates automatically using the update metadata in the script.
+## Usage
 
-## What it does
+Use the floating panel in Claude to enable or disable automatic continuation, select a language, or send `continue` manually.
 
-- Watches the page for a Claude usage-limit notice with a reset time, such as “Usage limit reached · Resets 3:50 AM”.
-- Interprets the displayed time in the browser's local timezone.
-- If automatic continuation is enabled, schedules the text **continue** for 60 seconds after that time.
-- Remembers the scheduled reset in browser local storage.
-- Restricts automatic sending to the same chat URL where the reset was detected.
-- Does not replace text already present in the message composer.
-- Offers a manual send button.
+The reset time is interpreted using the browser's local timezone. Automatic sending is limited to the chat in which the reset was detected.
 
-## Important notes
+## Notes
 
-This script interacts with Claude's live website interface. Anthropic may change the page wording, composer markup, or send controls at any time. Compatibility is therefore not guaranteed.
+This userscript interacts with Claude's page interface, which may change. Compatibility is not guaranteed, and message delivery should always be checked.
 
-- Keep the same Claude conversation open in the same tab.
-- The browser and tab must remain available when the scheduled action runs.
-- The reset must be visible to the script before it can schedule a send.
-- Always verify that the message was actually delivered.
-- This tool does not bypass usage limits or guarantee that Claude will be available immediately after a reset.
-- Automatic sending is optional; leave the checkbox off if you prefer manual control.
+The browser and tab must remain open for the scheduled action to run. The script does not bypass usage limits or guarantee that Claude will be available immediately after a reset.
 
 ## Privacy
 
-The userscript runs locally on Claude.ai. It does not send chat content to a third-party service. Its settings and reset schedule are stored in the browser's local storage.
+The script runs locally in the browser on Claude.ai. Settings and reset information are stored in browser local storage; chat content is not sent to a third-party service.
 
-## Troubleshooting
+## Support
 
-**The panel is missing**
-- Check that Tampermonkey is installed and enabled.
-- Make sure this userscript is enabled in the Tampermonkey dashboard.
-- Refresh Claude.ai.
-
-**No reset is detected**
-- The script needs a visible usage-limit notice with a time such as 3:50 AM.
-- If Claude changes the wording of that notice, detection may stop working.
-
-**The message was not sent**
-- Confirm that the same conversation is open and the composer is empty.
-- Try the manual send button.
-- If the page layout has changed, open a GitHub issue with relevant non-sensitive details.
-
-## Files
-
-- claude-auto-continue.user.js — the Tampermonkey userscript
-- LICENSE — MIT license
-
-## Feedback
-
-Found a bug or have an idea? [Open an issue](https://github.com/Berwiin/claude-auto-continue/issues).
+Report bugs or compatibility issues in [GitHub Issues](https://github.com/Berwiin/claude-auto-continue/issues).
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT](./LICENSE)
+
+Unofficial community project. Not affiliated with or endorsed by Anthropic.
