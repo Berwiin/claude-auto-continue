@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.0.1
+// @version      1.0.2
 // @description  Detects Claude usage-limit reset and sends “continue” 60 seconds later.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
@@ -82,7 +82,9 @@ panel.querySelector('#cac-manual').addEventListener('click',sendMessage);render(
 }
 function init(){
 if(!document.body)return;mount();detect();
-new MutationObserver(detect).observe(document.body,{childList:true,subtree:true,characterData:true});
+// Deliberately use polling instead of observing the whole document.
+// The panel itself changes DOM text; a broad MutationObserver would observe
+// those changes too and could create a feedback loop that stalls Claude.
 setInterval(detect,15000);window.addEventListener('beforeunload',()=>clearTimeout(timer),{once:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
