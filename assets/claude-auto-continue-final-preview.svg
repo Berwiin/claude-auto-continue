@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1648" height="928" viewBox="0 0 1648 928">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1b1b1b"/><stop offset="1" stop-color="#141414"/></linearGradient></defs>
+<rect width="1648" height="928" fill="url(#bg)"/>
+<rect x="0" y="0" width="1648" height="97" fill="#202020"/><path d="M0 48H1648M0 97H1648" stroke="#363636"/>
+<circle cx="32" cy="25" r="7" fill="#ddd"/><circle cx="58" cy="25" r="7" fill="#777"/><circle cx="84" cy="25" r="7" fill="#777"/>
+<rect x="116" y="5" width="275" height="43" rx="13" fill="#303030"/><text x="145" y="32" fill="#eee" font-family="Arial,sans-serif" font-size="18">✳ Claude</text>
+<text x="194" y="80" fill="#ddd" font-family="Arial,sans-serif" font-size="16">https://claude.ai</text>
+<circle cx="1569" cy="72" r="15" fill="#777"/><circle cx="1569" cy="67" r="5" fill="#eee"/><path d="M1559 83c1-7 4-10 10-10s9 3 10 10" fill="#eee"/>
+<rect x="0" y="98" width="283" height="830" fill="#202020"/><path d="M283 98V928" stroke="#383838"/>
+<text x="32" y="156" fill="#f3f0e9" font-family="Georgia,serif" font-size="34">Claude</text>
+<g fill="#e2e2e2" font-family="Arial,sans-serif" font-size="21"><text x="90" y="231">New chat</text><text x="90" y="278">Search</text><text x="90" y="326">Projects</text><text x="90" y="374">Your library</text><text x="90" y="422">Plugins</text></g>
+<g stroke="#ddd" stroke-width="2.5" fill="none"><path d="M37 216h25v22H37z M43 210h13v6 M36 263a12 12 0 1 1 4 9l-5 5 1-8 M36 312h24v17H36z M39 308h18 M37 360h24v20H37z M42 366h14M42 372h10"/></g>
+<text x="387" y="465" fill="#f5f2eb" font-family="Georgia,serif" font-size="54">Good morning,</text><text x="387" y="542" fill="#999" font-family="Arial,sans-serif" font-size="34">How can I help you today?</text>
+<rect x="378" y="756" width="882" height="112" rx="27" fill="#292929" stroke="#484848"/><text x="405" y="805" fill="#aaa" font-family="Arial,sans-serif" font-size="22">Reply to Claude…</text><circle cx="430" cy="837" r="20" fill="#303030" stroke="#555"/><path d="M430 827v20M420 837h20" stroke="#ddd" stroke-width="2"/><circle cx="498" cy="837" r="20" fill="#303030" stroke="#555"/><rect x="490" y="830" width="16" height="13" rx="2" fill="none" stroke="#ddd" stroke-width="2"/>
+<rect x="1307" y="532" width="323" height="355" rx="18" fill="#191b22" stroke="#555967" stroke-width="2"/>
+<text x="1325" y="570" fill="#f5f5f5" font-family="Arial,sans-serif" font-size="20" font-weight="700">Claude Auto Continue</text>
+<rect x="1325" y="590" width="19" height="19" rx="3" fill="#d97706"/><path d="M1329 599l5 5 8-11" fill="none" stroke="#171717" stroke-width="2"/><text x="1355" y="606" fill="#eee" font-family="Arial,sans-serif" font-size="17">Enable automatic continue</text>
+<text x="1325" y="651" fill="#eee" font-family="Arial,sans-serif" font-size="17">Language</text><rect x="1430" y="625" width="178" height="42" rx="9" fill="#303541" stroke="#596071"/><text x="1448" y="652" fill="#fff" font-family="Arial,sans-serif" font-size="17">English</text><path d="M1580 642l7 7 7-7" fill="none" stroke="#ddd" stroke-width="2"/>
+<text x="1325" y="695" fill="#f3f3f3" font-family="Arial,sans-serif" font-size="16">Automatic send scheduled</text>
+<text x="1325" y="724" fill="#c3c6ce" font-family="Arial,sans-serif" font-size="14">Reset detected: 3:50 AM</text><text x="1325" y="749" fill="#c3c6ce" font-family="Arial,sans-serif" font-size="14">Scheduled send: 3:51 AM</text>
+<rect x="1325" y="773" width="287" height="48" rx="9" fill="#d97706"/><text x="1468" y="804" text-anchor="middle" fill="#171717" font-family="Arial,sans-serif" font-size="17" font-weight="700">Send “continue” now</text>
+<text x="1325" y="847" fill="#c3c6ce" font-family="Arial,sans-serif" font-size="13">Sends only in the chat where reset</text><text x="1325" y="865" fill="#c3c6ce" font-family="Arial,sans-serif" font-size="13">was detected.</text>
+</svg>
