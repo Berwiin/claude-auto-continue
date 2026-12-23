@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.0.3
+// @version      1.0.4
 // @description  Detects Claude usage-limit reset and sends “continue” 60 seconds later.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
@@ -30,7 +30,10 @@ let lang=get('language','en');if(!T[lang])lang='en';
 const t=k=>T[lang][k]||T.en[k]||k;
 let enabled=get('enabled','false')==='true', resetAt=Number(get('resetAt','0'))||0, resetChat=get('resetChat',''), timer=0, status=t('none'), panel=null;
 function parseReset(text){
-const m=text.match(/Usage\s*limit\s*reached\s*[·•-]?\s*Resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+const timePattern=/(\d{1,2}):(\d{2})\s*(AM|PM)/i;
+const m=text.match(/Your\s+usage\s+limit\s+resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i)
+||text.match(/Usage\s+limit\s+resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i)
+||text.match(/Usage\s*limit\s*reached\s*[·•-]?\s*Resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i);
 if(!m)return 0;let h=Number(m[1]),n=Number(m[2]);if(h<1||h>12||n>59)return 0;
 h=h%12+(m[3].toUpperCase()==='PM'?12:0);const d=new Date();const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,n,0,0);
 if(x.getTime()<Date.now()-120000)x.setDate(x.getDate()+1);return x.getTime();
