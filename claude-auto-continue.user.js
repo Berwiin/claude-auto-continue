@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.0.2
+// @version      1.0.3
 // @description  Detects Claude usage-limit reset and sends “continue” 60 seconds later.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
@@ -71,7 +71,7 @@ render();
 function mount(){
 if(document.getElementById('cac-panel'))return;
 const style=document.createElement('style');
-style.textContent='#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;width:292px;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:13px}#cac-panel *{box-sizing:border-box}#cac-panel header{font-weight:700;font-size:15px;margin-bottom:10px}#cac-panel label{display:flex;gap:7px;align-items:center;margin:8px 0}#cac-panel select,#cac-panel button{background:#303541;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}#cac-panel button{cursor:pointer}#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:9px 0}#cac-panel .small{font-size:11px;color:#c3c6ce;overflow-wrap:anywhere}#cac-panel input{accent-color:#d97706}';
+style.textContent='#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;width:248px;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px}#cac-panel *{box-sizing:border-box}#cac-panel header{font-weight:700;font-size:15px;margin-bottom:10px}#cac-panel label{display:flex;gap:7px;align-items:center;margin:8px 0}#cac-panel select,#cac-panel button{background:#303541;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}#cac-panel button{cursor:pointer}#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:9px 0}#cac-panel .small{font-size:11px;color:#c3c6ce;overflow-wrap:anywhere}#cac-panel input{accent-color:#d97706}';
 document.head.appendChild(style);
 panel=document.createElement('aside');panel.id='cac-panel';
 panel.innerHTML='<header>Claude Auto Continue</header><label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label><label><span id="cac-language-label"></span><select id="cac-language"><option value="en">English</option><option value="cs">Čeština</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="zh">中文</option></select></label><div id="cac-status"></div><div id="cac-reset" class="small"></div><div id="cac-action" class="small"></div><button id="cac-manual" class="primary" type="button"></button><div id="cac-note" class="small"></div>';
