@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.0.5
-// @description  Detects Claude usage-limit reset and sends “continue” 60 seconds later.
+// @version      1.1.0
+// @description  Detects Claude usage-limit reset and sends “continue” after a delay you choose.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
 // @supportURL   https://github.com/Berwiin/claude-auto-continue/issues
@@ -14,84 +14,390 @@
 // ==/UserScript==
 
 (() => {
-'use strict';
-const MESSAGE='continue', DELAY=60000, STORE='cac_v10_';
-const T={
-en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.'},
-cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.'},
-es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.'},
-de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.'},
-fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.'},
-zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。'}
-};
-const get=(k,d='')=>{try{return localStorage.getItem(STORE+k)??d}catch{return d}};
-const put=(k,v)=>{try{localStorage.setItem(STORE+k,String(v))}catch{}};
-let lang=get('language','en');if(!T[lang])lang='en';
-const t=k=>T[lang][k]||T.en[k]||k;
-let enabled=get('enabled','false')==='true', resetAt=Number(get('resetAt','0'))||0, resetChat=get('resetChat',''), timer=0, detectionInterval=0, status=t('none'), panel=null;
-function parseReset(text){
-const timePattern=/(\d{1,2}):(\d{2})\s*(AM|PM)/i;
-const m=text.match(/Your\s+usage\s+limit\s+resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i)
-||text.match(/Usage\s+limit\s+resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i)
-||text.match(/Usage\s*limit\s*reached\s*[·•-]?\s*Resets?\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-if(!m)return 0;let h=Number(m[1]),n=Number(m[2]);if(h<1||h>12||n>59)return 0;
-h=h%12+(m[3].toUpperCase()==='PM'?12:0);const d=new Date();const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,n,0,0);
-if(x.getTime()<Date.now()-120000)x.setDate(x.getDate()+1);return x.getTime();
-}
-function findEditor(){return [...document.querySelectorAll('div[contenteditable="true"][role="textbox"],textarea')].find(e=>e.getClientRects().length&&!e.disabled)||null;}
-function setStatus(s){status=s;if(panel)panel.querySelector('#cac-status').textContent=s;}
-function sendMessage(){
-const e=findEditor();if(!e){setStatus(t('missing'));return false;}
-if((e.innerText||e.value||'').trim()){setStatus(t('empty'));return false;}
-e.focus();
-if(e.tagName==='TEXTAREA'){const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')?.set;if(setter)setter.call(e,MESSAGE);else e.value=MESSAGE;e.dispatchEvent(new Event('input',{bubbles:true}));}
-else{document.execCommand('insertText',false,MESSAGE);e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:MESSAGE}));}
-setTimeout(()=>{const form=e.closest('form');const b=form?.querySelector('button[type="submit"]')||document.querySelector('button[data-testid="action-bar-submit"],button[type="submit"]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'){setStatus(t('failed'));return;}b.click();setStatus(t('sent'));},300);
-return true;
-}
-function render(){
-if(!panel)return;
-panel.querySelector('#cac-enable-label').textContent=t('enable');panel.querySelector('#cac-language-label').textContent=t('language');
-panel.querySelector('#cac-manual').textContent=t('manual');panel.querySelector('#cac-note').textContent=t('note');
-panel.querySelector('#cac-status').textContent=status;
-panel.querySelector('#cac-reset').textContent=resetAt?t('reset')+': '+new Date(resetAt).toLocaleString():t('none');
-panel.querySelector('#cac-action').textContent=resetAt?t('at')+': '+new Date(resetAt+DELAY).toLocaleString():'';
-panel.querySelector('#cac-enabled').checked=enabled;panel.querySelector('#cac-language').value=lang;
-}
-function schedule(){
-clearTimeout(timer);if(!enabled||!resetAt||resetChat!==location.href)return;
-const key=resetChat+'|'+resetAt;if(get('done')===key)return;
-const wait=resetAt+DELAY-Date.now();
-timer=setTimeout(()=>{if(location.href!==resetChat)return;if(sendMessage())put('done',key);},Math.max(500,Math.min(wait,2147000000)));
-setStatus(t('scheduled'));
-}
-function detect(){
-const found=parseReset(document.body?.innerText||'');
-if(found){
-if(detectionInterval){clearInterval(detectionInterval);detectionInterval=0;}
-if(found!==resetAt||resetChat!==location.href){resetAt=found;resetChat=location.href;put('resetAt',resetAt);put('resetChat',resetChat);put('done','');}
-schedule();}
-else if(!resetAt||resetChat!==location.href)setStatus(t('none'));
-render();
-}
-function mount(){
-if(document.getElementById('cac-panel'))return;
-const style=document.createElement('style');
-style.textContent='#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;width:248px;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px}#cac-panel *{box-sizing:border-box}#cac-panel header{font-weight:700;font-size:15px;margin-bottom:10px}#cac-panel label{display:flex;gap:7px;align-items:center;margin:8px 0}#cac-panel select,#cac-panel button{background:#303541;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}#cac-panel button{cursor:pointer}#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:9px 0}#cac-panel .small{font-size:11px;color:#c3c6ce;overflow-wrap:anywhere}#cac-panel input{accent-color:#d97706}';
-document.head.appendChild(style);
-panel=document.createElement('aside');panel.id='cac-panel';
-panel.innerHTML='<header>Claude Auto Continue</header><label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label><label><span id="cac-language-label"></span><select id="cac-language"><option value="en">English</option><option value="cs">Čeština</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="zh">中文</option></select></label><div id="cac-status"></div><div id="cac-reset" class="small"></div><div id="cac-action" class="small"></div><button id="cac-manual" class="primary" type="button"></button><div id="cac-note" class="small"></div>';
-document.body.appendChild(panel);
-panel.querySelector('#cac-enabled').addEventListener('change',e=>{enabled=e.target.checked;put('enabled',enabled);setStatus(t(enabled?'on':'off'));if(enabled)schedule();else clearTimeout(timer);});
-panel.querySelector('#cac-language').addEventListener('change',e=>{lang=e.target.value;put('language',lang);render();});
-panel.querySelector('#cac-manual').addEventListener('click',sendMessage);render();
-}
-function init(){
-if(!document.body)return;mount();
-// Check the reset notice every 3 seconds until it is found.
-// Once found, detect() stops this interval and the one-shot send timer takes over.
-detectionInterval=setInterval(detect,3000);detect();
-window.addEventListener('beforeunload',()=>{clearTimeout(timer);clearInterval(detectionInterval);},{once:true});
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  'use strict';
+
+  const MESSAGE = 'continue';
+  const STORE = 'cac_v10_';
+  const DELAYS = [5, 10, 15, 30, 60, 120, 300]; // seconds
+  const DEFAULT_DELAY = 60;
+  const MAX_DELAY = 3600;
+  const SCAN_EVERY = 3000;
+  const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN;
+
+  const T = {
+    en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.',delay:'Send after reset',custom:'Custom…',seconds:'seconds',left:'Sending in',sending:'Sending…',missed:'Nothing was sent, a different chat was open.',toggle:'Collapse or expand',move:'Drag to move, double click to reset'},
+    cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.',delay:'Odeslat po resetu za',custom:'Vlastní…',seconds:'sekund',left:'Odeslání za',sending:'Odesílám…',missed:'Nic nebylo odesláno, byl otevřený jiný chat.',toggle:'Sbalit nebo rozbalit',move:'Tažením přesuneš, dvojklikem vrátíš zpět'},
+    es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.',delay:'Enviar tras el reinicio',custom:'Otro…',seconds:'segundos',left:'Se envía en',sending:'Enviando…',missed:'No se envió nada, había otro chat abierto.',toggle:'Contraer o expandir',move:'Arrastra para mover, doble clic para restablecer'},
+    de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.',delay:'Senden nach Reset',custom:'Eigene…',seconds:'Sekunden',left:'Versand in',sending:'Wird gesendet…',missed:'Nichts gesendet, ein anderer Chat war geöffnet.',toggle:'Ein- oder ausklappen',move:'Ziehen zum Verschieben, Doppelklick setzt zurück'},
+    fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.',delay:'Envoyer après',custom:'Autre…',seconds:'secondes',left:'Envoi dans',sending:'Envoi en cours…',missed:'Rien n’a été envoyé, une autre conversation était ouverte.',toggle:'Réduire ou agrandir',move:'Glisser pour déplacer, double clic pour réinitialiser'},
+    zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。',delay:'重置后延迟',custom:'自定义…',seconds:'秒',left:'距离发送',sending:'正在发送…',missed:'未发送，当时打开的是其他对话。',toggle:'收起或展开',move:'拖动可移动，双击可复位'}
+  };
+
+  // ---------- Settings ----------
+  const get = (k, d = '') => { try { return localStorage.getItem(STORE + k) ?? d; } catch { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(STORE + k, String(v)); } catch {} };
+  const cleanDelay = v => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_DELAY) : DEFAULT_DELAY;
+  };
+
+  let lang = get('language', 'en');
+  if (!T[lang]) lang = 'en';
+  const t = k => T[lang][k] || T.en[k] || k;
+
+  let enabled = get('enabled', 'false') === 'true';
+  let delay = cleanDelay(get('delay', DEFAULT_DELAY));
+  let customDelay = !DELAYS.includes(delay);
+  let collapsed = get('collapsed', 'false') === 'true';
+
+  // ---------- State ----------
+  // target is the reset this tab is working with: {chat, notice, resetAt, done}
+  let target = null;
+  let status = 'none', sending = false, lastScan = 0, panel = null;
+  let timer = 0, timerId = 0;
+
+  const chat = () => location.origin + location.pathname;
+  const dueAt = () => target.resetAt + delay * SEC;
+  const pending = () => !!target && !target.done;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // Resets are remembered per chat, so a page reload or a second tab
+  // with the same chat does not send the message twice.
+  function readJobs() {
+    try { return JSON.parse(get('jobs', '{}')) || {}; } catch { return {}; }
+  }
+  function saveJob(job) {
+    const jobs = readJobs();
+    for (const k of Object.keys(jobs)) if (Date.now() - jobs[k].resetAt > 24 * HOUR) delete jobs[k];
+    jobs[job.chat] = job;
+    put('jobs', JSON.stringify(jobs));
+  }
+  function finish(newStatus, save) {
+    target.done = true;
+    if (save) saveJob(target);
+    clearTimeout(timer);
+    timerId++;
+    setStatus(newStatus);
+  }
+
+  // ---------- Reset detection ----------
+  function findNotice(text) {
+    const m = text.match(/usage\s*limit\s*(?:reached\s*[·•-]?\s*)?resets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?(?!\d)\s*([ap])?/i);
+    if (!m) return null;
+    const half = (m[3] && /[ap]\.?\s?m\b/i.test(text.substr(m.index + m[0].length - 1, 4))) ? m[3].toUpperCase() : '';
+    let h = Number(m[1]);
+    const min = Number(m[2] || 0);
+    if (min > 59) return null;
+    if (half) {
+      if (h < 1 || h > 12) return null;
+      h = h % 12 + (half === 'P' ? 12 : 0);
+    } else if (!m[2] || h > 23) return null; // 24 hour time needs minutes
+    const d = new Date();
+    d.setHours(h, min, 0, 0);
+    if (d.getTime() < Date.now() - 2 * MIN) d.setDate(d.getDate() + 1);
+    return { notice: h + ':' + min, resetAt: d.getTime() };
+  }
+
+  function scan() {
+    lastScan = Date.now();
+    if (pending() || sending) return;
+    const found = findNotice(document.body.innerText || '');
+    if (!found) return;
+    // An old notice can stay on the page after the reset. Do not read it as tomorrow's reset.
+    const same = job => job && job.notice === found.notice && Date.now() - job.resetAt < 18 * HOUR;
+    if (same(target)) return;
+    const saved = readJobs()[chat()];
+    if (same(saved)) target = saved;
+    else {
+      target = { chat: chat(), notice: found.notice, resetAt: found.resetAt, done: false };
+      saveJob(target);
+    }
+    setStatus(target.done ? 'sent' : enabled ? 'scheduled' : 'off');
+    schedule();
+  }
+
+  // ---------- Sending ----------
+  function schedule() {
+    clearTimeout(timer);
+    const id = ++timerId;
+    if (!enabled || !pending()) return;
+    // Browsers slow down timers started from other timers in background tabs.
+    // Starting this one from a message event keeps short delays accurate.
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      if (id === timerId && pending()) timer = setTimeout(checkDue, Math.max(0, dueAt() - Date.now()));
+    };
+    channel.port2.postMessage(0);
+  }
+
+  function checkDue() {
+    if (!pending() || sending) return;
+    const late = Date.now() - dueAt();
+    if (late < 0) return;
+    if (!enabled) { if (late > 2 * MIN) finish('none', false); return; }
+    if (late > 12 * HOUR) { finish('none', false); return; }
+    if (chat() !== target.chat) { finish('missed', false); return; }
+    const saved = readJobs()[target.chat];
+    if (saved && saved.done && saved.resetAt === target.resetAt) { finish('sent', false); return; }
+    send(true);
+  }
+
+  function findEditor() {
+    return [...document.querySelectorAll('div[contenteditable="true"][role="textbox"],textarea')]
+      .find(e => e.getClientRects().length && !e.disabled) || null;
+  }
+  const textOf = e => (e ? (e.tagName === 'TEXTAREA' ? e.value : e.innerText) || '' : '').trim();
+
+  function findButton(e) {
+    const b = e.closest('form')?.querySelector('button[type="submit"]')
+      || document.querySelector('button[data-testid="action-bar-submit"],button[type="submit"]');
+    return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' ? b : null;
+  }
+
+  function typeMessage(e) {
+    e.focus();
+    if (e.tagName === 'TEXTAREA') {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+      if (setter) setter.call(e, MESSAGE); else e.value = MESSAGE;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    } else {
+      document.execCommand('insertText', false, MESSAGE);
+      e.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: MESSAGE }));
+    }
+  }
+
+  async function send(auto) {
+    if (sending) return;
+    const e = findEditor();
+    if (!e) {
+      // The page may still be loading, so automatic sending keeps trying for a minute.
+      if (auto && Date.now() - dueAt() < MIN) setStatus('missing');
+      else if (auto) finish('missing', false);
+      else setStatus('missing');
+      return;
+    }
+    if (textOf(e)) { if (auto) finish('empty', true); else setStatus('empty'); return; }
+
+    sending = true;
+    try {
+      // Mark it as done first, so nothing can send it a second time.
+      if (pending() && (auto || (chat() === target.chat && Date.now() >= target.resetAt))) finish('sending', true);
+      else setStatus('sending');
+      const where = chat();
+      typeMessage(e);
+      // Wait up to 30 seconds for the send button to become available.
+      let button = null;
+      for (const end = Date.now() + 30 * SEC; Date.now() < end;) {
+        await sleep(300);
+        const now = findEditor();
+        if (chat() !== where || textOf(now) !== MESSAGE) break; // the user took over
+        if ((button = findButton(now))) break;
+      }
+      if (!button) { setStatus('failed'); return; }
+      button.click();
+      // The message box empties once Claude accepts the message.
+      for (const end = Date.now() + 5 * SEC; Date.now() < end;) {
+        await sleep(300);
+        if (textOf(findEditor()) !== MESSAGE) { setStatus('sent'); return; }
+      }
+      setStatus('failed');
+    } finally {
+      sending = false;
+    }
+  }
+
+  // ---------- Panel ----------
+  const $ = id => panel.querySelector('#cac-' + id);
+  const setText = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+  const formatDelay = s => s < 60 ? s + ' s' : s / 60 + ' min';
+  function countdown() {
+    const s = Math.max(0, Math.ceil((dueAt() - Date.now()) / SEC));
+    const two = n => String(n).padStart(2, '0');
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+  }
+
+  function setStatus(key) { status = key; render(); }
+
+  function render() {
+    if (!panel) return;
+    const waiting = enabled && pending();
+    panel.classList.toggle('collapsed', collapsed);
+    setText('mini', collapsed && waiting ? countdown() : '');
+    setText('toggle', collapsed ? '▴' : '▾');
+    $('toggle').title = t('toggle');
+    $('toggle').setAttribute('aria-label', t('toggle'));
+    $('toggle').setAttribute('aria-expanded', String(!collapsed));
+    setText('enable-label', t('enable'));
+    setText('delay-label', t('delay'));
+    setText('custom-option', t('custom'));
+    setText('seconds-label', t('seconds'));
+    setText('language-label', t('language'));
+    setText('manual', t('manual'));
+    setText('note', t('note'));
+    setText('status', t(status));
+    setText('reset', target ? t('reset') + ': ' + new Date(target.resetAt).toLocaleString() : '');
+    setText('action', waiting ? t('at') + ': ' + new Date(dueAt()).toLocaleString() : '');
+    setText('left', waiting ? t('left') + ' ' + countdown() : '');
+    panel.querySelector('header').title = t('move');
+    $('enabled').checked = $('mini-enabled').checked = enabled;
+    $('mini-enabled').title = t('enable');
+    $('mini-enabled').setAttribute('aria-label', t('enable'));
+    $('language').value = lang;
+    $('delay').value = customDelay ? 'custom' : String(delay);
+    $('custom-row').hidden = !customDelay;
+    if (document.activeElement !== $('custom')) $('custom').value = delay;
+  }
+
+  // The position is stored as a distance from the nearest corner,
+  // so the panel stays there when it is resized or the window changes.
+  const HOME = { x: 18, y: 18, left: false, top: false };
+  let position = HOME;
+  try { position = { ...HOME, ...JSON.parse(get('position', '{}')) }; } catch {}
+
+  function place() {
+    const fit = (v, room) => Math.max(8, Math.min(Number(v) || 0, room - 8)) + 'px';
+    const x = fit(position.x, window.innerWidth - panel.offsetWidth);
+    const y = fit(position.y, window.innerHeight - panel.offsetHeight);
+    Object.assign(panel.style, {
+      left: position.left ? x : 'auto', right: position.left ? 'auto' : x,
+      top: position.top ? y : 'auto', bottom: position.top ? 'auto' : y,
+    });
+  }
+
+  function enableDragging(handle) {
+    let start = null;
+    handle.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button,input')) return;
+      const box = panel.getBoundingClientRect();
+      start = { x: e.clientX, y: e.clientY, left: box.left, top: box.top, moved: false };
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!start.moved && Math.hypot(dx, dy) < 4) return;
+      start.moved = true;
+      panel.classList.add('dragging');
+      const left = start.left + dx, top = start.top + dy;
+      const right = window.innerWidth - left - panel.offsetWidth;
+      const bottom = window.innerHeight - top - panel.offsetHeight;
+      position = { left: left < right, top: top < bottom, x: Math.max(8, Math.min(left, right)), y: Math.max(8, Math.min(top, bottom)) };
+      place();
+    });
+    const stop = () => {
+      if (start?.moved) put('position', JSON.stringify(position));
+      start = null;
+      panel.classList.remove('dragging');
+    };
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+    handle.addEventListener('dblclick', e => {
+      if (e.target.closest('button,input')) return;
+      position = HOME;
+      put('position', JSON.stringify(position));
+      place();
+    });
+  }
+
+  function setDelay(v) {
+    delay = cleanDelay(v);
+    put('delay', delay);
+    schedule();
+    render();
+  }
+
+  function mount() {
+    if (document.getElementById('cac-panel')) return;
+    const style = document.createElement('style');
+    style.textContent = `
+#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;width:248px;max-height:calc(100vh - 16px);overflow:auto;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px}
+#cac-panel *{box-sizing:border-box}
+#cac-panel [hidden]{display:none!important}
+#cac-panel header{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#cac-panel.dragging header{cursor:grabbing}
+#cac-panel #cac-grip{color:#8b90a0;font-size:14px}
+#cac-panel #cac-title{flex:1}
+#cac-panel #cac-mini{color:#f59e0b;font-size:13px;font-variant-numeric:tabular-nums}
+#cac-panel #cac-mini:empty{display:none}
+#cac-panel label{display:flex;gap:7px;align-items:center;margin:8px 0}
+#cac-panel .row{justify-content:space-between}
+#cac-panel select,#cac-panel button,#cac-panel input[type=number]{background:#303541;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}
+#cac-panel select{width:112px;flex:none}
+#cac-panel input[type=number]{width:112px;flex:none}
+#cac-panel button{cursor:pointer}
+#cac-panel #cac-toggle{padding:0 8px;line-height:22px}
+#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:9px 0}
+#cac-panel .small{font-size:11px;color:#c3c6ce;overflow-wrap:anywhere}
+#cac-panel #cac-left{color:#f59e0b;font-weight:700;font-variant-numeric:tabular-nums}
+#cac-panel input{accent-color:#d97706}
+#cac-panel input[type=checkbox]{margin:0;width:15px;height:15px;flex:none;cursor:pointer}
+#cac-panel.collapsed{width:auto;padding:6px 8px;border-radius:10px}
+#cac-panel.collapsed header{margin:0}
+#cac-panel.collapsed #cac-body,#cac-panel.collapsed #cac-title,#cac-panel:not(.collapsed) #cac-mini-enabled{display:none}`;
+    document.head.appendChild(style);
+    panel = document.createElement('aside');
+    panel.id = 'cac-panel';
+    panel.innerHTML = `
+<header><span id="cac-grip" aria-hidden="true">⠿</span><span id="cac-title">Claude Auto Continue</span><input id="cac-mini-enabled" type="checkbox"><span id="cac-mini"></span><button id="cac-toggle" type="button"></button></header>
+<div id="cac-body">
+<label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label>
+<label class="row"><span id="cac-delay-label"></span><select id="cac-delay">${DELAYS.map(s => `<option value="${s}">${formatDelay(s)}</option>`).join('')}<option id="cac-custom-option" value="custom"></option></select></label>
+<label class="row" id="cac-custom-row"><span id="cac-seconds-label"></span><input id="cac-custom" type="number" min="1" max="${MAX_DELAY}" step="1" inputmode="numeric"></label>
+<label class="row"><span id="cac-language-label"></span><select id="cac-language"><option value="en">English</option><option value="cs">Čeština</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="zh">中文</option></select></label>
+<div id="cac-status"></div><div id="cac-reset" class="small"></div><div id="cac-action" class="small"></div><div id="cac-left"></div>
+<button id="cac-manual" class="primary" type="button"></button><div id="cac-note" class="small"></div>
+</div>`;
+    document.body.appendChild(panel);
+
+    $('toggle').addEventListener('click', () => { collapsed = !collapsed; put('collapsed', collapsed); render(); place(); });
+    for (const id of ['enabled', 'mini-enabled']) $(id).addEventListener('change', e => {
+      enabled = e.target.checked;
+      put('enabled', enabled);
+      setStatus(!enabled ? 'off' : pending() ? 'scheduled' : 'on');
+      schedule();
+    });
+    $('delay').addEventListener('change', e => {
+      customDelay = e.target.value === 'custom';
+      if (customDelay) { render(); $('custom').focus(); $('custom').select(); }
+      else setDelay(e.target.value);
+    });
+    $('custom').addEventListener('change', e => { setDelay(e.target.value); e.target.value = delay; });
+    // Keep Claude's own keyboard shortcuts from reacting to typing in the panel.
+    $('custom').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
+    $('language').addEventListener('change', e => { lang = e.target.value; put('language', lang); render(); });
+    $('manual').addEventListener('click', () => send(false));
+
+    enableDragging(panel.querySelector('header'));
+    window.addEventListener('resize', place);
+    new ResizeObserver(place).observe(panel);
+    place();
+  }
+
+  function tick() {
+    checkDue(); // also catches up after the computer wakes from sleep
+    if (Date.now() - lastScan >= SCAN_EVERY - 100) scan();
+    render();
+  }
+
+  function init() {
+    if (!document.body) return;
+    mount();
+    // A reload can hide the notice, so pick up a send that is still ahead.
+    const saved = readJobs()[chat()];
+    if (saved && !saved.done && saved.resetAt + delay * SEC > Date.now()) {
+      target = saved;
+      status = enabled ? 'scheduled' : 'off';
+      schedule();
+    }
+    render();
+    scan();
+    // Polling instead of a MutationObserver: the panel changes the DOM too,
+    // which could create a feedback loop that stalls Claude.
+    setInterval(tick, SEC);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
