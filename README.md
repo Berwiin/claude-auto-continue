@@ -50,12 +50,13 @@ flowchart LR
     D -- No --> F[Send nothing]
 ```
 
-The page is checked every 15 seconds, and times use your browser's local timezone.
+The page is checked every 3 seconds until a reset time is found, then a single send is scheduled. Times use your browser's local timezone.
 
 ## ⚠️ Good to know
 
 - **It does not bypass usage limits.** It only waits for the reset, and sending `continue` counts towards your usage like any other message.
-- **The notice must be in English** with a 12 hour time, for example `Usage limit reached · Resets 3:50 AM`. The panel language does not affect this.
+- **The notice must be in English** with a 12 hour time, for example `Your usage limit resets at 3:50 AM`. The panel language does not affect this.
+- **One detection per page load.** Refresh the page before you need it to catch another reset.
 - **Claude's interface can change.** If that breaks detection or sending, please open an issue.
 
 ## 🔒 Privacy
