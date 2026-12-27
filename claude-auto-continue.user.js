@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.1.0
+// @version      1.1.1
 // @description  Detects Claude usage-limit reset and sends “continue” after a delay you choose.
 // @author       Berwiin
 // @homepageURL  https://github.com/Berwiin/claude-auto-continue
@@ -64,13 +64,13 @@
   // Resets are remembered per chat, so a page reload or a second tab
   // with the same chat does not send the message twice.
   function readJobs() {
-    try { return JSON.parse(get('jobs', '{}')) || {}; } catch { return {}; }
+    try { return JSON.parse(get('jobs2', '{}')) || {}; } catch { return {}; }
   }
   function saveJob(job) {
     const jobs = readJobs();
     for (const k of Object.keys(jobs)) if (Date.now() - jobs[k].resetAt > 24 * HOUR) delete jobs[k];
     jobs[job.chat] = job;
-    put('jobs', JSON.stringify(jobs));
+    put('jobs2', JSON.stringify(jobs));
   }
   function finish(newStatus, save) {
     target.done = true;
@@ -81,30 +81,91 @@
   }
 
   // ---------- Reset detection ----------
-  function findNotice(text) {
-    const m = text.match(/usage\s*limit\s*(?:reached\s*[·•-]?\s*)?resets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?(?!\d)\s*([ap])?/i);
+  // Claude shows the reset time in one of two places:
+  //   above the message box:  "Usage limit reached · Resets tomorrow at 12:00 AM"
+  //   under the last reply:   "Your usage limit resets Dec 28 at 12:00 AM."
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const MONTH = '(?:' + MONTHS.join('|') + ')[a-z]*\\.?';
+  const NOTICE = new RegExp(
+    '^.{0,25}?usage\\s+limit\\s*(reached)?[\\s·•.,:-]*resets?\\s+(?:on\\s+)?'
+    + '(?:(today|tomorrow)|(?:(' + DAYS.join('|') + ')[a-z]*\\.?,?\\s*)?(?:(' + MONTH + ')\\s+(\\d{1,2})(?!\\d|:)|(\\d{1,2})\\s+(' + MONTH + '))?(?:,?\\s+\\d{4})?)'
+    + ',?\\s*(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?(?!\\d)\\s*(?:([ap])\\.?\\s?m\\b)?', 'i');
+
+  function parseNotice(text) {
+    const m = text.trim().match(NOTICE);
     if (!m) return null;
-    const half = (m[3] && /[ap]\.?\s?m\b/i.test(text.substr(m.index + m[0].length - 1, 4))) ? m[3].toUpperCase() : '';
-    let h = Number(m[1]);
-    const min = Number(m[2] || 0);
+    const [raw, reached, word, weekday, month1, day1, day2, month2, hour, minute, half] = m;
+    let h = Number(hour);
+    const min = Number(minute || 0);
     if (min > 59) return null;
     if (half) {
       if (h < 1 || h > 12) return null;
-      h = h % 12 + (half === 'P' ? 12 : 0);
-    } else if (!m[2] || h > 23) return null; // 24 hour time needs minutes
+      h = h % 12 + (half.toLowerCase() === 'p' ? 12 : 0);
+    } else if (!minute || h > 23) return null; // 24 hour time needs minutes
+
+    const now = Date.now();
     const d = new Date();
     d.setHours(h, min, 0, 0);
-    if (d.getTime() < Date.now() - 2 * MIN) d.setDate(d.getDate() + 1);
-    return { notice: h + ':' + min, resetAt: d.getTime() };
+    const month = month1 || month2;
+    if (word) {
+      if (word.toLowerCase() === 'tomorrow') d.setDate(d.getDate() + 1);
+    } else if (month) {
+      d.setMonth(MONTHS.indexOf(month.slice(0, 3).toLowerCase()), Number(day1 || day2));
+      // The year is not relied on, so pick the one closest to today (matters around New Year).
+      if (d.getTime() - now > 183 * 24 * HOUR) d.setFullYear(d.getFullYear() - 1);
+      else if (now - d.getTime() > 183 * 24 * HOUR) d.setFullYear(d.getFullYear() + 1);
+    } else if (weekday) {
+      d.setDate(d.getDate() + (DAYS.indexOf(weekday.toLowerCase()) - d.getDay() + 7) % 7);
+      if (d.getTime() < now - 2 * MIN) d.setDate(d.getDate() + 7);
+    } else if (d.getTime() < now - 2 * MIN) {
+      // Only a time and it has already passed. It is tomorrow only if that is soon,
+      // otherwise this is an old notice left in the conversation.
+      d.setDate(d.getDate() + 1);
+      if (d.getTime() - now > 6 * HOUR) return null;
+    }
+    if (d.getTime() < now - 2 * MIN) return null;
+    return { notice: raw.replace(/\s+/g, ' ').toLowerCase(), resetAt: d.getTime(), banner: !!reached };
+  }
+
+  // Text people write or Claude quotes must not be mistaken for the real notice.
+  const IGNORE = '#cac-panel,[data-testid="user-message"],[contenteditable="true"],nav,pre,code,blockquote,textarea,script,style';
+
+  function findNotice() {
+    let banner = null, inline = null;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      if (!/usage\s+limit/i.test(walker.currentNode.data)) continue;
+      let el = walker.currentNode.parentElement;
+      if (!el || el.closest(IGNORE)) continue;
+      // The notice can be split into several elements, so look at a few parents too.
+      for (let i = 0; el && el !== document.body && i < 5; i++, el = el.parentElement) {
+        if (el.textContent.length > 400) break;
+        const found = el.getClientRects().length ? parseNotice(el.innerText) : null;
+        if (!found) continue;
+        if (found.banner) banner = found; else inline = { ...found, el };
+        break;
+      }
+    }
+    if (banner) return banner; // always describes the current state
+    if (!inline) return null;
+    // A notice followed by a newer message belongs to an earlier limit.
+    const messages = document.querySelectorAll('[data-testid="user-message"]');
+    const last = messages[messages.length - 1];
+    if (last && inline.el.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) return null;
+    return inline;
   }
 
   function scan() {
     lastScan = Date.now();
-    if (pending() || sending) return;
-    const found = findNotice(document.body.innerText || '');
+    if (sending) return;
+    // While a send is scheduled, only its own chat may correct the time.
+    if (pending() && chat() !== target.chat) return;
+    const found = findNotice();
     if (!found) return;
-    // An old notice can stay on the page after the reset. Do not read it as tomorrow's reset.
-    const same = job => job && job.notice === found.notice && Date.now() - job.resetAt < 18 * HOUR;
+    // An old notice can stay on the page after the reset. Do not read it as a new one.
+    const same = job => job && (job.resetAt === found.resetAt
+      || (job.notice === found.notice && Date.now() - job.resetAt < 18 * HOUR));
     if (same(target)) return;
     const saved = readJobs()[chat()];
     if (same(saved)) target = saved;
