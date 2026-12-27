@@ -20,7 +20,7 @@ A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit
 
 | | |
 |---|---|
-| 🔎 **Reset detection** | Reads the reset time from Claude's usage limit notice |
+| 🔎 **Reset detection** | Reads the reset time from the notice above the message box or under the last reply |
 | ⏱️ **Adjustable delay** | Sends `continue` 5, 10, 15 or 30 seconds, 1, 2 or 5 minutes after the reset, or after your own time |
 | ⏳ **Live countdown** | Shows how long is left until the message is sent |
 | ↔️ **Movable panel** | Drag it anywhere on the page, it remembers its place |
@@ -78,7 +78,7 @@ The page is checked every 3 seconds until a reset time is found, then a single s
 ## ⚠️ Good to know
 
 - **It does not bypass usage limits.** It only waits for the reset, and sending `continue` counts towards your usage like any other message.
-- **The notice must be in English**, for example `Your usage limit resets at 3:50 AM`. Both 12 hour and 24 hour times work. The panel language does not affect this.
+- **The notice must be in English**, for example `Usage limit reached · Resets tomorrow at 12:00 AM` or `Your usage limit resets Dec 28 at 12:00 AM`. Times with or without a date work, in both 12 hour and 24 hour format. The panel language does not affect this.
 - **Background tabs can be a little late.** Browsers may slow down or suspend tabs you are not looking at. If the computer was asleep, the message is sent after it wakes up.
 - **Claude's interface can change.** If that breaks detection or sending, please open an issue.
 
