@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/TheBerwin/Claude-auto-continue
-// @version      2.0.1
-// @description  Hit the Claude usage limit? Detects the reset time, or lets you set it yourself, and sends “continue” after a delay you choose.
+// @version      2.1.0
+// @description  Hit the Claude usage limit? Detects the reset time, or lets you set it yourself, and sends “continue” after a delay you choose. Includes five one-click message macros.
 // @author       TheBerwin
 // @homepageURL  https://github.com/TheBerwin/Claude-auto-continue
 // @supportURL   https://github.com/TheBerwin/Claude-auto-continue/issues
@@ -18,6 +18,7 @@
 
   const MESSAGE = 'continue';
   const STORE = 'cac_v10_';
+  const MACROS = 5;
   const DELAYS = [5, 10, 15, 30, 60, 120, 300]; // seconds
   const DEFAULT_DELAY = 60;
   const MAX_DELAY = 3600;
@@ -25,12 +26,12 @@
   const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN;
 
   const T = {
-    en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.',delay:'Send after reset',custom:'Custom…',seconds:'seconds',left:'Sending in',sending:'Sending…',missed:'Nothing was sent, a different chat was open.',toggle:'Collapse or expand',move:'Drag to move, double click to reset',resetTime:'Reset time',set:'Set',cancel:'Cancel',resetManual:'Reset time set by you',detect:'↻ Detect again',notFound:'No usage limit notice found in this chat.',stopped:'This chat was stopped by a usage limit. Use “Detect again” to continue it.',badTime:'Enter a time first.'},
-    cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.',delay:'Odeslat po resetu za',custom:'Vlastní…',seconds:'sekund',left:'Odeslání za',sending:'Odesílám…',missed:'Nic nebylo odesláno, byl otevřený jiný chat.',toggle:'Sbalit nebo rozbalit',move:'Tažením přesuneš, dvojklikem vrátíš zpět',resetTime:'Čas resetu',set:'Nastavit',cancel:'Zrušit',resetManual:'Ručně nastavený reset',detect:'↻ Zjistit znovu',notFound:'V tomto chatu není žádné hlášení o limitu.',stopped:'Tento chat zastavil limit. Pokračuj tlačítkem „Zjistit znovu“.',badTime:'Nejprve zadej čas.'},
-    es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.',delay:'Enviar tras el reinicio',custom:'Otro…',seconds:'segundos',left:'Se envía en',sending:'Enviando…',missed:'No se envió nada, había otro chat abierto.',toggle:'Contraer o expandir',move:'Arrastra para mover, doble clic para restablecer',resetTime:'Hora de reinicio',set:'Fijar',cancel:'Cancelar',resetManual:'Reinicio fijado a mano',detect:'↻ Detectar de nuevo',notFound:'No hay ningún aviso de límite en este chat.',stopped:'Un límite detuvo este chat. Usa “Detectar de nuevo” para continuar.',badTime:'Introduce primero una hora.'},
-    de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.',delay:'Senden nach Reset',custom:'Eigene…',seconds:'Sekunden',left:'Versand in',sending:'Wird gesendet…',missed:'Nichts gesendet, ein anderer Chat war geöffnet.',toggle:'Ein- oder ausklappen',move:'Ziehen zum Verschieben, Doppelklick setzt zurück',resetTime:'Reset um',set:'Setzen',cancel:'Löschen',resetManual:'Reset manuell gesetzt',detect:'↻ Erneut erkennen',notFound:'Kein Limit-Hinweis in diesem Chat gefunden.',stopped:'Dieser Chat wurde durch ein Limit gestoppt. Mit „Erneut erkennen“ fortsetzen.',badTime:'Gib zuerst eine Uhrzeit ein.'},
-    fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.',delay:'Envoyer après',custom:'Autre…',seconds:'secondes',left:'Envoi dans',sending:'Envoi en cours…',missed:'Rien n’a été envoyé, une autre conversation était ouverte.',toggle:'Réduire ou agrandir',move:'Glisser pour déplacer, double clic pour réinitialiser',resetTime:'Heure',set:'Définir',cancel:'Annuler',resetManual:'Réinitialisation définie à la main',detect:'↻ Détecter à nouveau',notFound:'Aucun avis de limite dans cette conversation.',stopped:'Une limite a arrêté cette conversation. Utilisez « Détecter à nouveau » pour continuer.',badTime:'Saisissez d’abord une heure.'},
-    zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。',delay:'重置后延迟',custom:'自定义…',seconds:'秒',left:'距离发送',sending:'正在发送…',missed:'未发送，当时打开的是其他对话。',toggle:'收起或展开',move:'拖动可移动，双击可复位',resetTime:'重置时间',set:'设置',cancel:'取消',resetManual:'手动设置的重置',detect:'↻ 重新检测',notFound:'此对话中没有限制提示。',stopped:'此对话因限制而停止。点击“重新检测”继续。',badTime:'请先输入时间。'}
+    en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.',delay:'Send after reset',custom:'Custom…',seconds:'seconds',left:'Sending in',sending:'Sending…',missed:'Nothing was sent, a different chat was open.',toggle:'Collapse or expand',move:'Drag to move, double click to reset',resetTime:'Reset time',set:'Set',cancel:'Cancel',resetManual:'Reset time set by you',detect:'↻ Detect again',notFound:'No usage limit notice found in this chat.',stopped:'This chat was stopped by a usage limit. Use “Detect again” to continue it.',badTime:'Enter a time first.',macros:'Macros',macro:'Macro',edit:'Edit',name:'Name',text:'Message to send',save:'Save',noText:'Write the message for this macro first.'},
+    cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.',delay:'Odeslat po resetu za',custom:'Vlastní…',seconds:'sekund',left:'Odeslání za',sending:'Odesílám…',missed:'Nic nebylo odesláno, byl otevřený jiný chat.',toggle:'Sbalit nebo rozbalit',move:'Tažením přesuneš, dvojklikem vrátíš zpět',resetTime:'Čas resetu',set:'Nastavit',cancel:'Zrušit',resetManual:'Ručně nastavený reset',detect:'↻ Zjistit znovu',notFound:'V tomto chatu není žádné hlášení o limitu.',stopped:'Tento chat zastavil limit. Pokračuj tlačítkem „Zjistit znovu“.',badTime:'Nejprve zadej čas.',macros:'Makra',macro:'Makro',edit:'Upravit',name:'Název',text:'Text zprávy k odeslání',save:'Uložit',noText:'Nejprve napiš text tohoto makra.'},
+    es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.',delay:'Enviar tras el reinicio',custom:'Otro…',seconds:'segundos',left:'Se envía en',sending:'Enviando…',missed:'No se envió nada, había otro chat abierto.',toggle:'Contraer o expandir',move:'Arrastra para mover, doble clic para restablecer',resetTime:'Hora de reinicio',set:'Fijar',cancel:'Cancelar',resetManual:'Reinicio fijado a mano',detect:'↻ Detectar de nuevo',notFound:'No hay ningún aviso de límite en este chat.',stopped:'Un límite detuvo este chat. Usa “Detectar de nuevo” para continuar.',badTime:'Introduce primero una hora.',macros:'Macros',macro:'Macro',edit:'Editar',name:'Nombre',text:'Mensaje que se enviará',save:'Guardar',noText:'Escribe primero el mensaje de esta macro.'},
+    de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.',delay:'Senden nach Reset',custom:'Eigene…',seconds:'Sekunden',left:'Versand in',sending:'Wird gesendet…',missed:'Nichts gesendet, ein anderer Chat war geöffnet.',toggle:'Ein- oder ausklappen',move:'Ziehen zum Verschieben, Doppelklick setzt zurück',resetTime:'Reset um',set:'Setzen',cancel:'Löschen',resetManual:'Reset manuell gesetzt',detect:'↻ Erneut erkennen',notFound:'Kein Limit-Hinweis in diesem Chat gefunden.',stopped:'Dieser Chat wurde durch ein Limit gestoppt. Mit „Erneut erkennen“ fortsetzen.',badTime:'Gib zuerst eine Uhrzeit ein.',macros:'Makros',macro:'Makro',edit:'Bearbeiten',name:'Name',text:'Zu sendende Nachricht',save:'Speichern',noText:'Schreibe zuerst die Nachricht für dieses Makro.'},
+    fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.',delay:'Envoyer après',custom:'Autre…',seconds:'secondes',left:'Envoi dans',sending:'Envoi en cours…',missed:'Rien n’a été envoyé, une autre conversation était ouverte.',toggle:'Réduire ou agrandir',move:'Glisser pour déplacer, double clic pour réinitialiser',resetTime:'Heure',set:'Définir',cancel:'Annuler',resetManual:'Réinitialisation définie à la main',detect:'↻ Détecter à nouveau',notFound:'Aucun avis de limite dans cette conversation.',stopped:'Une limite a arrêté cette conversation. Utilisez « Détecter à nouveau » pour continuer.',badTime:'Saisissez d’abord une heure.',macros:'Macros',macro:'Macro',edit:'Modifier',name:'Nom',text:'Message à envoyer',save:'Enregistrer',noText:'Écrivez d’abord le message de cette macro.'},
+    zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。',delay:'重置后延迟',custom:'自定义…',seconds:'秒',left:'距离发送',sending:'正在发送…',missed:'未发送，当时打开的是其他对话。',toggle:'收起或展开',move:'拖动可移动，双击可复位',resetTime:'重置时间',set:'设置',cancel:'取消',resetManual:'手动设置的重置',detect:'↻ 重新检测',notFound:'此对话中没有限制提示。',stopped:'此对话因限制而停止。点击“重新检测”继续。',badTime:'请先输入时间。',macros:'快捷消息',macro:'快捷消息',edit:'编辑',name:'名称',text:'要发送的消息',save:'保存',noText:'请先填写此快捷消息的内容。'}
   };
 
   // ---------- Settings ----------
@@ -49,6 +50,13 @@
   let delay = cleanDelay(get('delay', DEFAULT_DELAY));
   let customDelay = !DELAYS.includes(delay);
   let collapsed = get('collapsed', 'false') === 'true';
+
+  function readMacros() {
+    let list = [];
+    try { list = JSON.parse(get('macros', '[]')); } catch {}
+    return Array.from({ length: MACROS }, (_, i) => ({ name: String(list?.[i]?.name || ''), text: String(list?.[i]?.text || '') }));
+  }
+  let macros = readMacros();
 
   // ---------- State ----------
   // target is the reset of the chat that is open now: {chat, notice, resetAt, done, manual}
@@ -294,7 +302,7 @@
 
   function findEditor() {
     return [...document.querySelectorAll('div[contenteditable="true"][role="textbox"],textarea')]
-      .find(e => e.getClientRects().length && !e.disabled) || null;
+      .find(e => e.getClientRects().length && !e.disabled && !e.closest('#cac-panel')) || null;
   }
   const textOf = e => (e ? (e.tagName === 'TEXTAREA' ? e.value : e.innerText) || '' : '').trim();
 
@@ -304,19 +312,26 @@
     return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' ? b : null;
   }
 
-  function typeMessage(e) {
+  function typeMessage(e, message) {
     e.focus();
     if (e.tagName === 'TEXTAREA') {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-      if (setter) setter.call(e, MESSAGE); else e.value = MESSAGE;
+      if (setter) setter.call(e, message); else e.value = message;
       e.dispatchEvent(new Event('input', { bubbles: true }));
-    } else {
-      document.execCommand('insertText', false, MESSAGE);
-      e.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: MESSAGE }));
+      return;
     }
+    if (message.includes('\n')) {
+      // The editor keeps line breaks when the text arrives as a paste.
+      const data = new DataTransfer();
+      data.setData('text/plain', message);
+      const paste = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true });
+      if (!e.dispatchEvent(paste)) return; // handled by the editor
+    }
+    document.execCommand('insertText', false, message);
+    e.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: message }));
   }
 
-  async function send(auto) {
+  async function send(auto, message = MESSAGE) {
     if (sending) return;
     const e = findEditor();
     if (!e) {
@@ -334,13 +349,15 @@
       if (pending() && (auto || (chat() === target.chat && Date.now() >= target.resetAt))) finish('sending', true);
       else setStatus('sending');
       const where = chat();
-      typeMessage(e);
+      typeMessage(e, message);
       // Wait up to 30 seconds for the send button to become available.
-      let button = null;
+      let button = null, typed = null;
       for (const end = Date.now() + 30 * SEC; Date.now() < end;) {
         await sleep(300);
         const now = findEditor();
-        if (chat() !== where || textOf(now) !== MESSAGE) break; // the user took over
+        if (typed === null) typed = textOf(now);
+        if (!typed || chat() !== where || textOf(now) !== typed) break; // the user took over
+        if (message === MESSAGE && typed !== MESSAGE) break;
         if ((button = findButton(now))) break;
       }
       if (!button) { setStatus('failed'); return; }
@@ -348,7 +365,7 @@
       // The message box empties once Claude accepts the message.
       for (const end = Date.now() + 5 * SEC; Date.now() < end;) {
         await sleep(300);
-        if (textOf(findEditor()) !== MESSAGE) { setStatus('sent'); return; }
+        if (textOf(findEditor()) !== typed) { setStatus('sent'); return; }
       }
       setStatus('failed');
     } finally {
@@ -385,6 +402,23 @@
     setText('language-label', t('language'));
     setText('manual', t('manual'));
     setText('note', t('note'));
+    setText('macros-title', t('macros'));
+    macros.forEach((m, i) => {
+      const label = m.name || t('macro') + ' ' + (i + 1);
+      setText('macro-' + i, label);
+      $('macro-' + i).title = m.text || t('noText');
+      $('macro-' + i).classList.toggle('unset', !m.text);
+      const edit = $('edit-' + i);
+      edit.title = t('edit');
+      edit.setAttribute('aria-label', t('edit') + ': ' + label);
+      edit.setAttribute('aria-expanded', String(editing === i));
+    });
+    $('editor').hidden = editing < 0;
+    $('macro-name').placeholder = t('name');
+    $('macro-name').setAttribute('aria-label', t('name'));
+    $('macro-text').placeholder = t('text');
+    $('macro-text').setAttribute('aria-label', t('text'));
+    setText('macro-save', t('save'));
     setText('status', t(status));
     setText('time-label', t('resetTime'));
     setText('time-set', t(pending() && target.manual ? 'cancel' : 'set'));
@@ -402,7 +436,7 @@
     if (document.activeElement !== $('custom')) $('custom').value = delay;
   }
 
-  // The position is stored as a distance from the nearest corner,
+  // The position is stored as a distance from a corner of the window,
   // so the panel stays there when it is resized or the window changes.
   const HOME = { x: 18, y: 18, left: false, top: false };
   let position = HOME;
@@ -435,7 +469,8 @@
       const left = start.left + dx, top = start.top + dy;
       const right = window.innerWidth - left - panel.offsetWidth;
       const bottom = window.innerHeight - top - panel.offsetHeight;
-      position = { left: left < right, top: top < bottom, x: Math.max(8, Math.min(left, right)), y: Math.max(8, Math.min(top, bottom)) };
+      const nearTop = top + handle.offsetHeight / 2 < window.innerHeight / 2; // the top bar decides, so shrinking keeps it in place
+      position = { left: left < right, top: nearTop, x: Math.max(8, Math.min(left, right)), y: Math.max(8, nearTop ? top : bottom) };
       place();
     });
     const stop = () => {
@@ -451,6 +486,35 @@
       put('position', JSON.stringify(position));
       place();
     });
+  }
+
+  // ---------- Macros ----------
+  let editing = -1; // index of the macro being edited
+
+  function editMacro(i) {
+    editing = editing === i ? -1 : i;
+    if (editing >= 0) {
+      $('row-' + i).after($('editor'));
+      $('macro-name').value = macros[i].name;
+      $('macro-text').value = macros[i].text;
+    }
+    render();
+    if (editing >= 0) $(macros[i].name ? 'macro-text' : 'macro-name').focus();
+  }
+
+  function saveMacro() {
+    if (editing < 0) return;
+    macros = readMacros(); // another tab may have changed the others
+    macros[editing] = { name: $('macro-name').value.trim(), text: $('macro-text').value.trim() };
+    put('macros', JSON.stringify(macros));
+    editing = -1;
+    render();
+  }
+
+  function runMacro(i) {
+    if (macros[i].text) { send(false, macros[i].text); return; }
+    if (editing !== i) editMacro(i);
+    setStatus('noText');
   }
 
   function setDelay(v) {
@@ -490,6 +554,18 @@
 #cac-panel #cac-left{color:#f59e0b;font-weight:700;font-variant-numeric:tabular-nums}
 #cac-panel input{accent-color:#d97706}
 #cac-panel input[type=checkbox]{margin:0;width:15px;height:15px;flex:none;cursor:pointer}
+#cac-panel #cac-macros{border-top:1px solid #596071;margin-top:12px;padding-top:10px}
+#cac-panel #cac-macros-title{font-weight:700;margin-bottom:6px}
+#cac-panel .macro{display:flex;gap:6px;margin-top:6px}
+#cac-panel .macro button{padding:5px 9px}
+#cac-panel .macro button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cac-panel .macro button.unset{color:#a4a9b6;border-style:dashed}
+#cac-panel .macro .edit{flex:none;width:32px;padding:5px 0;text-align:center}
+#cac-panel button:hover{border-color:#d97706}
+#cac-panel #cac-editor{display:grid;gap:6px;margin-top:6px}
+#cac-panel #cac-editor input,#cac-panel #cac-editor textarea{width:100%;background:#0f1116;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}
+#cac-panel #cac-editor textarea{resize:vertical;min-height:70px}
+#cac-panel #cac-macro-save{background:#d97706;color:#111;border-color:#d97706;font-weight:700}
 #cac-panel.collapsed{width:auto;padding:6px 8px;border-radius:10px}
 #cac-panel.collapsed header{margin:0}
 #cac-panel.collapsed #cac-body,#cac-panel.collapsed #cac-title,#cac-panel:not(.collapsed) #cac-mini-enabled{display:none}`;
@@ -507,6 +583,10 @@
 <button id="cac-detect" type="button"></button>
 <label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label>
 <button id="cac-manual" class="primary" type="button"></button><div id="cac-note" class="small"></div>
+<section id="cac-macros"><div id="cac-macros-title"></div>
+${macros.map((_, i) => `<div class="macro" id="cac-row-${i}"><button id="cac-macro-${i}" type="button"></button><button id="cac-edit-${i}" class="edit" type="button">✎</button></div>`).join('')}
+<div id="cac-editor" hidden><input id="cac-macro-name" type="text" maxlength="40" autocomplete="off"><textarea id="cac-macro-text" rows="4" maxlength="2000"></textarea><button id="cac-macro-save" type="button"></button></div>
+</section>
 </div>`;
     document.body.appendChild(panel);
 
@@ -533,6 +613,20 @@
     $('detect').addEventListener('click', () => scan(true));
     $('language').addEventListener('change', e => { lang = e.target.value; put('language', lang); render(); });
     $('manual').addEventListener('click', () => send(false));
+
+    macros.forEach((_, i) => {
+      $('macro-' + i).addEventListener('click', () => runMacro(i));
+      $('edit-' + i).addEventListener('click', () => editMacro(i));
+    });
+    $('macro-save').addEventListener('click', saveMacro);
+    $('macro-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('macro-text').focus(); } });
+    $('editor').addEventListener('keydown', e => {
+      if (e.key === 'Escape') editMacro(editing);
+      else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveMacro();
+    });
+    // Typing in the panel must not reach Claude's own shortcuts and paste handling.
+    for (const type of ['keydown', 'keypress', 'keyup', 'beforeinput', 'input', 'paste']) panel.addEventListener(type, e => e.stopPropagation());
+    window.addEventListener('storage', e => { if (e.key === STORE + 'macros') { macros = readMacros(); render(); } });
 
     enableDragging(panel.querySelector('header'));
     window.addEventListener('resize', place);
