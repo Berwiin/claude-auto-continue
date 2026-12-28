@@ -39,6 +39,10 @@ A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit
 2. Open the **[userscript](https://raw.githubusercontent.com/TheBerwin/Claude-auto-continue/main/claude-auto-continue.user.js)** and confirm the installation.
 3. Refresh [Claude.ai](https://claude.ai/). The panel appears in the bottom right corner.
 
+### Updating from version 1
+
+Version 2 is published under a new username, so Tampermonkey may install it as a separate script. If you see **Claude Auto Continue** twice in the Tampermonkey dashboard, delete the one with the lower version number and refresh Claude. Your settings stay as they were.
+
 ## 🕹️ Usage
 
 1. Tick **Enable automatic continue** above the send button. It is off by default.
