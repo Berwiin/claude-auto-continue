@@ -29,6 +29,7 @@ A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit
 | 🕓 **Your own reset time** | Enter the time yourself whenever you want to |
 | ↻ **Detect again** | Checks the chat for the limit notice on demand |
 | 👆 **Manual button** | Sends `continue` right away with one click |
+| ⚡ **Five macros** | Your own messages, each sent with one click |
 | 🛡️ **Safe with drafts** | Sends nothing if you already have text in the message box |
 | 🎯 **Right chat only** | Sends automatically only in chats stopped by the limit, and waits for you to open them |
 | 🔁 **Keeps watching** | After sending, it waits for the next reset in the same tab |
@@ -66,6 +67,16 @@ Pick a preset, or choose **Custom…** and type any number of seconds from 1 to 
 
 Very short delays can be too early if Claude needs a moment to lift the limit. If that happens to you, try 30 seconds or more.
 
+### Macros
+
+Below the line in the panel there are five buttons for messages you send often.
+
+1. Click the pencil **✎** next to a macro.
+2. Enter a name for the button and the message to send, then click **Save**. Messages can have several lines.
+3. Click the macro button. The message is sent to the open chat right away.
+
+Macros work whether or not automatic continue is enabled. If you already have text in the message box, nothing is sent.
+
 ### Moving and shrinking the panel
 
 <img src="./assets/compact-panel.svg" alt="Compact panel with the on/off switch, the countdown and the expand button" width="190">
@@ -74,7 +85,7 @@ Very short delays can be too early if Claude needs a moment to lift the limit. I
 - **Shrink or expand:** click the arrow button.
 - **Reset the position:** double click the top bar.
 
-The delay, position, size and language are all remembered.
+The delay, position, size, language and macros are all remembered.
 
 ## ⚙️ How it works
 
@@ -101,7 +112,7 @@ The page is checked every 3 seconds until a reset time is found, then a single s
 
 ## 🔒 Privacy
 
-Everything runs locally in your browser. The script makes no network requests of its own and has no analytics. Your settings, detected reset times and the addresses of those chats are kept in the browser's local storage.
+Everything runs locally in your browser. The script makes no network requests of its own and has no analytics. Your settings, macros, detected reset times and the addresses of those chats are kept in the browser's local storage.
 
 ## 🐛 Support
 
