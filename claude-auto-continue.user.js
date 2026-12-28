@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Auto Continue
-// @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.2.0
+// @namespace    https://github.com/TheBerwin/Claude-auto-continue
+// @version      2.0.0
 // @description  Detects Claude usage-limit reset and sends “continue” after a delay you choose.
 // @author       TheBerwin
 // @homepageURL  https://github.com/TheBerwin/Claude-auto-continue
@@ -529,7 +529,8 @@
   }
 
   function init() {
-    if (!document.body) return;
+    // Do nothing if an older copy of the script is already running on the page.
+    if (!document.body || document.getElementById('cac-panel')) return;
     mount();
     syncChat();
     render();
