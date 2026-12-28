@@ -1,16 +1,16 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/Berwiin/claude-auto-continue
-// @version      1.1.1
+// @version      1.2.0
 // @description  Detects Claude usage-limit reset and sends “continue” after a delay you choose.
-// @author       Berwiin
-// @homepageURL  https://github.com/Berwiin/claude-auto-continue
-// @supportURL   https://github.com/Berwiin/claude-auto-continue/issues
+// @author       TheBerwin
+// @homepageURL  https://github.com/TheBerwin/Claude-auto-continue
+// @supportURL   https://github.com/TheBerwin/Claude-auto-continue/issues
 // @match        https://claude.ai/*
 // @run-at       document-idle
 // @grant        none
-// @updateURL    https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js
-// @downloadURL  https://raw.githubusercontent.com/Berwiin/claude-auto-continue/main/claude-auto-continue.user.js
+// @updateURL    https://raw.githubusercontent.com/TheBerwin/Claude-auto-continue/main/claude-auto-continue.user.js
+// @downloadURL  https://raw.githubusercontent.com/TheBerwin/Claude-auto-continue/main/claude-auto-continue.user.js
 // ==/UserScript==
 
 (() => {
@@ -25,12 +25,12 @@
   const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN;
 
   const T = {
-    en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.',delay:'Send after reset',custom:'Custom…',seconds:'seconds',left:'Sending in',sending:'Sending…',missed:'Nothing was sent, a different chat was open.',toggle:'Collapse or expand',move:'Drag to move, double click to reset'},
-    cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.',delay:'Odeslat po resetu za',custom:'Vlastní…',seconds:'sekund',left:'Odeslání za',sending:'Odesílám…',missed:'Nic nebylo odesláno, byl otevřený jiný chat.',toggle:'Sbalit nebo rozbalit',move:'Tažením přesuneš, dvojklikem vrátíš zpět'},
-    es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.',delay:'Enviar tras el reinicio',custom:'Otro…',seconds:'segundos',left:'Se envía en',sending:'Enviando…',missed:'No se envió nada, había otro chat abierto.',toggle:'Contraer o expandir',move:'Arrastra para mover, doble clic para restablecer'},
-    de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.',delay:'Senden nach Reset',custom:'Eigene…',seconds:'Sekunden',left:'Versand in',sending:'Wird gesendet…',missed:'Nichts gesendet, ein anderer Chat war geöffnet.',toggle:'Ein- oder ausklappen',move:'Ziehen zum Verschieben, Doppelklick setzt zurück'},
-    fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.',delay:'Envoyer après',custom:'Autre…',seconds:'secondes',left:'Envoi dans',sending:'Envoi en cours…',missed:'Rien n’a été envoyé, une autre conversation était ouverte.',toggle:'Réduire ou agrandir',move:'Glisser pour déplacer, double clic pour réinitialiser'},
-    zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。',delay:'重置后延迟',custom:'自定义…',seconds:'秒',left:'距离发送',sending:'正在发送…',missed:'未发送，当时打开的是其他对话。',toggle:'收起或展开',move:'拖动可移动，双击可复位'}
+    en:{enable:'Enable automatic continue',language:'Language',manual:'Send “continue” now',note:'Sends only in the chat where the reset was detected.',none:'No usage-limit reset detected',reset:'Reset detected',at:'Scheduled send',on:'Automatic sending enabled',off:'Automatic sending disabled',scheduled:'Automatic send scheduled',sent:'Message sent',empty:'The message box is not empty. Nothing was sent.',missing:'Chat input not found. Open a conversation first.',failed:'Could not send. Check the chat and try manually.',delay:'Send after reset',custom:'Custom…',seconds:'seconds',left:'Sending in',sending:'Sending…',missed:'Nothing was sent, a different chat was open.',toggle:'Collapse or expand',move:'Drag to move, double click to reset',resetTime:'Reset time',set:'Set',cancel:'Cancel',resetManual:'Reset time set by you',detect:'↻ Detect again',notFound:'No usage limit notice found in this chat.',stopped:'This chat was stopped by a usage limit. Use “Detect again” to continue it.',badTime:'Enter a time first.'},
+    cs:{enable:'Zapnout automatické pokračování',language:'Jazyk',manual:'Odeslat „continue“ nyní',note:'Odesílá pouze v chatu, ve kterém byl zjištěn reset.',none:'Reset limitu nebyl zjištěn',reset:'Zjištěný reset',at:'Plánované odeslání',on:'Automatické odesílání zapnuto',off:'Automatické odesílání vypnuto',scheduled:'Automatické odeslání naplánováno',sent:'Zpráva odeslána',empty:'Pole zprávy není prázdné. Nic nebylo odesláno.',missing:'Vstup chatu nebyl nalezen. Nejprve otevři konverzaci.',failed:'Odeslání se nezdařilo. Zkontroluj chat a zkus to ručně.',delay:'Odeslat po resetu za',custom:'Vlastní…',seconds:'sekund',left:'Odeslání za',sending:'Odesílám…',missed:'Nic nebylo odesláno, byl otevřený jiný chat.',toggle:'Sbalit nebo rozbalit',move:'Tažením přesuneš, dvojklikem vrátíš zpět',resetTime:'Čas resetu',set:'Nastavit',cancel:'Zrušit',resetManual:'Ručně nastavený reset',detect:'↻ Zjistit znovu',notFound:'V tomto chatu není žádné hlášení o limitu.',stopped:'Tento chat zastavil limit. Pokračuj tlačítkem „Zjistit znovu“.',badTime:'Nejprve zadej čas.'},
+    es:{enable:'Activar continuación automática',language:'Idioma',manual:'Enviar “continue” ahora',note:'Solo envía en el chat donde se detectó el reinicio.',none:'No se detectó ningún reinicio',reset:'Reinicio detectado',at:'Envío programado',on:'Envío automático activado',off:'Envío automático desactivado',scheduled:'Envío automático programado',sent:'Mensaje enviado',empty:'El campo de mensaje no está vacío.',missing:'No se encontró el campo de chat. Abre una conversación.',failed:'No se pudo enviar. Comprueba el chat e inténtalo manualmente.',delay:'Enviar tras el reinicio',custom:'Otro…',seconds:'segundos',left:'Se envía en',sending:'Enviando…',missed:'No se envió nada, había otro chat abierto.',toggle:'Contraer o expandir',move:'Arrastra para mover, doble clic para restablecer',resetTime:'Hora de reinicio',set:'Fijar',cancel:'Cancelar',resetManual:'Reinicio fijado a mano',detect:'↻ Detectar de nuevo',notFound:'No hay ningún aviso de límite en este chat.',stopped:'Un límite detuvo este chat. Usa “Detectar de nuevo” para continuar.',badTime:'Introduce primero una hora.'},
+    de:{enable:'Automatische Fortsetzung aktivieren',language:'Sprache',manual:'„continue“ jetzt senden',note:'Sendet nur im Chat, in dem der Reset erkannt wurde.',none:'Kein Limit-Reset erkannt',reset:'Reset erkannt',at:'Geplanter Versand',on:'Automatischer Versand aktiviert',off:'Automatischer Versand deaktiviert',scheduled:'Automatischer Versand geplant',sent:'Nachricht gesendet',empty:'Das Nachrichtenfeld ist nicht leer.',missing:'Chat-Eingabefeld nicht gefunden. Öffne zuerst einen Chat.',failed:'Senden fehlgeschlagen. Prüfe den Chat und versuche es manuell.',delay:'Senden nach Reset',custom:'Eigene…',seconds:'Sekunden',left:'Versand in',sending:'Wird gesendet…',missed:'Nichts gesendet, ein anderer Chat war geöffnet.',toggle:'Ein- oder ausklappen',move:'Ziehen zum Verschieben, Doppelklick setzt zurück',resetTime:'Reset um',set:'Setzen',cancel:'Löschen',resetManual:'Reset manuell gesetzt',detect:'↻ Erneut erkennen',notFound:'Kein Limit-Hinweis in diesem Chat gefunden.',stopped:'Dieser Chat wurde durch ein Limit gestoppt. Mit „Erneut erkennen“ fortsetzen.',badTime:'Gib zuerst eine Uhrzeit ein.'},
+    fr:{enable:'Activer la reprise automatique',language:'Langue',manual:'Envoyer « continue » maintenant',note:'Envoi uniquement dans la conversation où la réinitialisation a été détectée.',none:'Aucune réinitialisation détectée',reset:'Réinitialisation détectée',at:'Envoi programmé',on:'Envoi automatique activé',off:'Envoi automatique désactivé',scheduled:'Envoi automatique programmé',sent:'Message envoyé',empty:'Le champ de saisie n’est pas vide.',missing:'Champ de saisie introuvable. Ouvrez une conversation.',failed:'Échec de l’envoi. Vérifiez la conversation et réessayez.',delay:'Envoyer après',custom:'Autre…',seconds:'secondes',left:'Envoi dans',sending:'Envoi en cours…',missed:'Rien n’a été envoyé, une autre conversation était ouverte.',toggle:'Réduire ou agrandir',move:'Glisser pour déplacer, double clic pour réinitialiser',resetTime:'Heure',set:'Définir',cancel:'Annuler',resetManual:'Réinitialisation définie à la main',detect:'↻ Détecter à nouveau',notFound:'Aucun avis de limite dans cette conversation.',stopped:'Une limite a arrêté cette conversation. Utilisez « Détecter à nouveau » pour continuer.',badTime:'Saisissez d’abord une heure.'},
+    zh:{enable:'启用自动继续',language:'语言',manual:'立即发送“continue”',note:'仅在检测到重置的同一对话中发送。',none:'尚未检测到限制重置',reset:'已检测到重置',at:'计划发送时间',on:'自动发送已开启',off:'自动发送已关闭',scheduled:'已安排自动发送',sent:'消息已发送',empty:'输入框不为空，未发送。',missing:'未找到聊天输入框。请先打开对话。',failed:'发送失败。请检查对话并手动重试。',delay:'重置后延迟',custom:'自定义…',seconds:'秒',left:'距离发送',sending:'正在发送…',missed:'未发送，当时打开的是其他对话。',toggle:'收起或展开',move:'拖动可移动，双击可复位',resetTime:'重置时间',set:'设置',cancel:'取消',resetManual:'手动设置的重置',detect:'↻ 重新检测',notFound:'此对话中没有限制提示。',stopped:'此对话因限制而停止。点击“重新检测”继续。',badTime:'请先输入时间。'}
   };
 
   // ---------- Settings ----------
@@ -51,8 +51,10 @@
   let collapsed = get('collapsed', 'false') === 'true';
 
   // ---------- State ----------
-  // target is the reset this tab is working with: {chat, notice, resetAt, done}
+  // target is the reset of the chat that is open now: {chat, notice, resetAt, done, manual}
   let target = null;
+  let openChat = '', openedAt = 0; // which chat is open and since when
+  const seen = []; // resets this tab has already picked up
   let status = 'none', sending = false, lastScan = 0, panel = null;
   let timer = 0, timerId = 0;
 
@@ -72,6 +74,13 @@
     jobs[job.chat] = job;
     put('jobs2', JSON.stringify(jobs));
   }
+  function setTarget(job) {
+    target = job;
+    saveJob(job);
+    seen.push(job);
+    setStatus(enabled ? 'scheduled' : 'off');
+    schedule();
+  }
   function finish(newStatus, save) {
     target.done = true;
     if (save) saveJob(target);
@@ -88,7 +97,7 @@
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const MONTH = '(?:' + MONTHS.join('|') + ')[a-z]*\\.?';
   const NOTICE = new RegExp(
-    '^.{0,25}?usage\\s+limit\\s*(reached)?[\\s·•.,:-]*resets?\\s+(?:on\\s+)?'
+    '^.{0,25}?usage\\s+limit\\s*(reached)?[\\s·•.,:-]*(?:resets?|you\\s+can\\s+try\\s+again)\\s+(?:on\\s+)?'
     + '(?:(today|tomorrow)|(?:(' + DAYS.join('|') + ')[a-z]*\\.?,?\\s*)?(?:(' + MONTH + ')\\s+(\\d{1,2})(?!\\d|:)|(\\d{1,2})\\s+(' + MONTH + '))?(?:,?\\s+\\d{4})?)'
     + ',?\\s*(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?(?!\\d)\\s*(?:([ap])\\.?\\s?m\\b)?', 'i');
 
@@ -131,8 +140,12 @@
   // Text people write or Claude quotes must not be mistaken for the real notice.
   const IGNORE = '#cac-panel,[data-testid="user-message"],[contenteditable="true"],nav,pre,code,blockquote,textarea,script,style';
 
-  function findNotice() {
-    let banner = null, inline = null;
+  // After the reset, Claude replaces the notice under the last reply with
+  // "Stopped by a usage limit. You can try again now."
+  const STOPPED = /^.{0,10}?stopped\s+by\s+(?:an?|the|your)\s+usage\s+limit.{0,20}?try\s+again\s+now/is;
+
+  function findNotices() {
+    let banner = null, inline = null, stopped = null;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       if (!/usage\s+limit/i.test(walker.currentNode.data)) continue;
@@ -141,40 +154,86 @@
       // The notice can be split into several elements, so look at a few parents too.
       for (let i = 0; el && el !== document.body && i < 5; i++, el = el.parentElement) {
         if (el.textContent.length > 400) break;
-        const found = el.getClientRects().length ? parseNotice(el.innerText) : null;
+        if (!el.getClientRects().length) continue;
+        const text = el.innerText.trim();
+        if (STOPPED.test(text)) { stopped = el; break; }
+        const found = parseNotice(text);
         if (!found) continue;
         if (found.banner) banner = found; else inline = { ...found, el };
         break;
       }
     }
-    if (banner) return banner; // always describes the current state
-    if (!inline) return null;
     // A notice followed by a newer message belongs to an earlier limit.
     const messages = document.querySelectorAll('[data-testid="user-message"]');
     const last = messages[messages.length - 1];
-    if (last && inline.el.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING) return null;
-    return inline;
+    const current = el => !last || !(el.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (inline && !current(inline.el)) inline = null;
+    return { reset: banner || inline, stopped: !!stopped && current(stopped) };
   }
 
-  function scan() {
+  // force is used by the "Detect again" button: it forgets what was found before.
+  function scan(force) {
     lastScan = Date.now();
     if (sending) return;
-    // While a send is scheduled, only its own chat may correct the time.
-    if (pending() && chat() !== target.chat) return;
-    const found = findNotice();
-    if (!found) return;
+    if (force) { target = null; schedule(); }
+    else if (pending() && target.manual) return;
+    const isNew = /^\/(new\/?)?$/.test(location.pathname);
+    if (isNew && !force) return;
+
+    const { reset: found, stopped } = findNotices();
+    const now = Date.now();
+    const recent = job => job && now - job.resetAt < 12 * HOUR;
+
+    if (stopped) {
+      if (pending()) {
+        // The limit is already over, so a later time must have been wrong.
+        if (target.resetAt > now) setTarget({ ...target, resetAt: now });
+        return;
+      }
+      if (!force) {
+        if (target && target.done && recent(target)) return;
+        // Continue by itself only right after a reset this browser knows about,
+        // so that opening an old chat does not send anything.
+        const known = Object.values(readJobs()).some(j => recent(j) && j.resetAt <= now + MIN);
+        if (!known) { if (status !== 'stopped') setStatus('stopped'); return; }
+      }
+      setTarget({ chat: chat(), notice: 'stopped', resetAt: now, done: false });
+      return;
+    }
+
+    if (!found) { if (force) setStatus('notFound'); return; }
     // An old notice can stay on the page after the reset. Do not read it as a new one.
     const same = job => job && (job.resetAt === found.resetAt
-      || (job.notice === found.notice && Date.now() - job.resetAt < 18 * HOUR));
-    if (same(target)) return;
-    const saved = readJobs()[chat()];
-    if (same(saved)) target = saved;
-    else {
-      target = { chat: chat(), notice: found.notice, resetAt: found.resetAt, done: false };
-      saveJob(target);
+      || (job.notice === found.notice && now - job.resetAt < 18 * HOUR));
+    if (!force) {
+      if (same(target)) return;
+      // The notice above the message box is shown in every chat,
+      // so it counts only for the first one where it appeared.
+      if (found.banner && seen.some(j => j.chat !== chat() && same(j))) return;
     }
-    setStatus(target.done ? 'sent' : enabled ? 'scheduled' : 'off');
+    setTarget({ chat: chat(), notice: found.notice, resetAt: found.resetAt, done: false });
+  }
+
+  // Loads what is known about the chat that has just been opened.
+  function syncChat() {
+    if (sending || chat() === openChat) return;
+    openChat = chat();
+    openedAt = Date.now();
+    lastScan = 0;
+    target = readJobs()[openChat] || null;
+    status = !pending() ? 'none' : enabled ? 'scheduled' : 'off';
     schedule();
+  }
+
+  function setManualTime(value) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(value);
+    if (!m) { setStatus('badTime'); return; }
+    const d = new Date();
+    d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+    if (d.getTime() < Date.now() - MIN) d.setDate(d.getDate() + 1);
+    enabled = true;
+    put('enabled', enabled);
+    setTarget({ chat: chat(), notice: 'manual', resetAt: d.getTime(), done: false, manual: true });
   }
 
   // ---------- Sending ----------
@@ -198,7 +257,17 @@
     if (late < 0) return;
     if (!enabled) { if (late > 2 * MIN) finish('none', false); return; }
     if (late > 12 * HOUR) { finish('none', false); return; }
-    if (chat() !== target.chat) { finish('missed', false); return; }
+    if (chat() !== target.chat) return; // it waits until its chat is opened again
+    if (dueAt() < openedAt) {
+      // The chat was opened after the planned time. Leave a moment to react and
+      // send only if the chat is still stopped, it may have been continued elsewhere.
+      const open = Date.now() - openedAt;
+      if (open < 5 * SEC) return;
+      if (!target.manual && !findNotices().stopped) {
+        if (open > 20 * SEC) finish('missed', true);
+        return;
+      }
+    }
     const saved = readJobs()[target.chat];
     if (saved && saved.done && saved.resetAt === target.resetAt) { finish('sent', false); return; }
     send(true);
@@ -233,7 +302,7 @@
     const e = findEditor();
     if (!e) {
       // The page may still be loading, so automatic sending keeps trying for a minute.
-      if (auto && Date.now() - dueAt() < MIN) setStatus('missing');
+      if (auto && Date.now() - Math.max(dueAt(), openedAt) < MIN) setStatus('missing');
       else if (auto) finish('missing', false);
       else setStatus('missing');
       return;
@@ -298,7 +367,10 @@
     setText('manual', t('manual'));
     setText('note', t('note'));
     setText('status', t(status));
-    setText('reset', target ? t('reset') + ': ' + new Date(target.resetAt).toLocaleString() : '');
+    setText('time-label', t('resetTime'));
+    setText('time-set', t(pending() && target.manual ? 'cancel' : 'set'));
+    setText('detect', t('detect'));
+    setText('reset', target ? t(target.manual ? 'resetManual' : 'reset') + ': ' + new Date(target.resetAt).toLocaleString() : '');
     setText('action', waiting ? t('at') + ': ' + new Date(dueAt()).toLocaleString() : '');
     setText('left', waiting ? t('left') + ' ' + countdown() : '');
     panel.querySelector('header').title = t('move');
@@ -373,7 +445,7 @@
     if (document.getElementById('cac-panel')) return;
     const style = document.createElement('style');
     style.textContent = `
-#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;width:248px;max-height:calc(100vh - 16px);overflow:auto;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px}
+#cac-panel{position:fixed;right:18px;bottom:18px;z-index:999999;box-sizing:border-box;width:274px;max-height:calc(100vh - 16px);overflow:auto;background:#191b22;color:#f5f5f5;border:1px solid #444957;border-radius:14px;box-shadow:0 10px 32px #0006;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px}
 #cac-panel *{box-sizing:border-box}
 #cac-panel [hidden]{display:none!important}
 #cac-panel header{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -383,13 +455,18 @@
 #cac-panel #cac-mini{color:#f59e0b;font-size:13px;font-variant-numeric:tabular-nums}
 #cac-panel #cac-mini:empty{display:none}
 #cac-panel label{display:flex;gap:7px;align-items:center;margin:8px 0}
-#cac-panel .row{justify-content:space-between}
+#cac-panel .row{display:flex;gap:7px;align-items:center;margin:8px 0;justify-content:space-between}
+#cac-panel .time{display:flex;gap:6px;flex:none}
+#cac-panel input[type=time]{width:92px;background:#303541;color:white;color-scheme:dark;border:1px solid #596071;border-radius:8px;padding:6px 7px;font:inherit}
+#cac-panel input[type=time]::-webkit-calendar-picker-indicator{display:none}
+#cac-panel #cac-time-set{padding:6px 8px}
+#cac-panel #cac-detect{width:100%;margin-top:9px}
 #cac-panel select,#cac-panel button,#cac-panel input[type=number]{background:#303541;color:white;border:1px solid #596071;border-radius:8px;padding:7px 9px;font:inherit}
 #cac-panel select{width:112px;flex:none}
 #cac-panel input[type=number]{width:112px;flex:none}
 #cac-panel button{cursor:pointer}
 #cac-panel #cac-toggle{padding:0 8px;line-height:22px}
-#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:9px 0}
+#cac-panel .primary{background:#d97706;color:#111;border-color:#d97706;font-weight:700;width:100%;margin:2px 0 9px}
 #cac-panel .small{font-size:11px;color:#c3c6ce;overflow-wrap:anywhere}
 #cac-panel #cac-left{color:#f59e0b;font-weight:700;font-variant-numeric:tabular-nums}
 #cac-panel input{accent-color:#d97706}
@@ -403,11 +480,13 @@
     panel.innerHTML = `
 <header><span id="cac-grip" aria-hidden="true">⠿</span><span id="cac-title">Claude Auto Continue</span><input id="cac-mini-enabled" type="checkbox"><span id="cac-mini"></span><button id="cac-toggle" type="button"></button></header>
 <div id="cac-body">
-<label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label>
 <label class="row"><span id="cac-delay-label"></span><select id="cac-delay">${DELAYS.map(s => `<option value="${s}">${formatDelay(s)}</option>`).join('')}<option id="cac-custom-option" value="custom"></option></select></label>
 <label class="row" id="cac-custom-row"><span id="cac-seconds-label"></span><input id="cac-custom" type="number" min="1" max="${MAX_DELAY}" step="1" inputmode="numeric"></label>
+<div class="row"><span id="cac-time-label"></span><span class="time"><input id="cac-time" type="time" aria-labelledby="cac-time-label"><button id="cac-time-set" type="button"></button></span></div>
 <label class="row"><span id="cac-language-label"></span><select id="cac-language"><option value="en">English</option><option value="cs">Čeština</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="zh">中文</option></select></label>
 <div id="cac-status"></div><div id="cac-reset" class="small"></div><div id="cac-action" class="small"></div><div id="cac-left"></div>
+<button id="cac-detect" type="button"></button>
+<label><input id="cac-enabled" type="checkbox"><span id="cac-enable-label"></span></label>
 <button id="cac-manual" class="primary" type="button"></button><div id="cac-note" class="small"></div>
 </div>`;
     document.body.appendChild(panel);
@@ -427,6 +506,12 @@
     $('custom').addEventListener('change', e => { setDelay(e.target.value); e.target.value = delay; });
     // Keep Claude's own keyboard shortcuts from reacting to typing in the panel.
     $('custom').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
+    $('time').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') setManualTime(e.target.value); });
+    $('time-set').addEventListener('click', () => {
+      if (pending() && target.manual) { finish('none', true); target = null; render(); }
+      else setManualTime($('time').value);
+    });
+    $('detect').addEventListener('click', () => scan(true));
     $('language').addEventListener('change', e => { lang = e.target.value; put('language', lang); render(); });
     $('manual').addEventListener('click', () => send(false));
 
@@ -437,6 +522,7 @@
   }
 
   function tick() {
+    syncChat();
     checkDue(); // also catches up after the computer wakes from sleep
     if (Date.now() - lastScan >= SCAN_EVERY - 100) scan();
     render();
@@ -445,13 +531,7 @@
   function init() {
     if (!document.body) return;
     mount();
-    // A reload can hide the notice, so pick up a send that is still ahead.
-    const saved = readJobs()[chat()];
-    if (saved && !saved.done && saved.resetAt + delay * SEC > Date.now()) {
-      target = saved;
-      status = enabled ? 'scheduled' : 'off';
-      schedule();
-    }
+    syncChat();
     render();
     scan();
     // Polling instead of a MutationObserver: the panel changes the DOM too,
