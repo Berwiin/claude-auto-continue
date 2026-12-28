@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Claude Auto Continue
 // @namespace    https://github.com/TheBerwin/Claude-auto-continue
-// @version      2.0.0
-// @description  Detects Claude usage-limit reset and sends “continue” after a delay you choose.
+// @version      2.0.1
+// @description  Hit the Claude usage limit? Detects the reset time, or lets you set it yourself, and sends “continue” after a delay you choose.
 // @author       TheBerwin
 // @homepageURL  https://github.com/TheBerwin/Claude-auto-continue
 // @supportURL   https://github.com/TheBerwin/Claude-auto-continue/issues
@@ -55,6 +55,7 @@
   let target = null;
   let openChat = '', openedAt = 0; // which chat is open and since when
   const seen = []; // resets this tab has already picked up
+  let lastMessage = ''; // newest message you sent in the open chat
   let status = 'none', sending = false, lastScan = 0, panel = null;
   let timer = 0, timerId = 0;
 
@@ -66,13 +67,13 @@
   // Resets are remembered per chat, so a page reload or a second tab
   // with the same chat does not send the message twice.
   function readJobs() {
-    try { return JSON.parse(get('jobs2', '{}')) || {}; } catch { return {}; }
+    try { return JSON.parse(get('jobs3', '{}')) || {}; } catch { return {}; }
   }
   function saveJob(job) {
     const jobs = readJobs();
     for (const k of Object.keys(jobs)) if (Date.now() - jobs[k].resetAt > 24 * HOUR) delete jobs[k];
     jobs[job.chat] = job;
-    put('jobs2', JSON.stringify(jobs));
+    put('jobs3', JSON.stringify(jobs));
   }
   function setTarget(job) {
     target = job;
@@ -80,6 +81,14 @@
     seen.push(job);
     setStatus(enabled ? 'scheduled' : 'off');
     schedule();
+  }
+  function forget() {
+    const jobs = readJobs();
+    delete jobs[target.chat];
+    put('jobs3', JSON.stringify(jobs));
+    target = null;
+    schedule();
+    setStatus('none');
   }
   function finish(newStatus, save) {
     target.done = true;
@@ -96,14 +105,17 @@
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const MONTH = '(?:' + MONTHS.join('|') + ')[a-z]*\\.?';
+  // The whole text has to be the notice. A sentence that only mentions it does not count.
+  const PREFIX = '^(?:you(?:\'|’)ve\\s+reached\\s+)?(?:your\\s+)?(?:(?:weekly|daily|session|\\d+[-\\s]hour|opus|sonnet|haiku|fable)\\s+)*';
   const NOTICE = new RegExp(
-    '^.{0,25}?usage\\s+limit\\s*(reached)?[\\s·•.,:-]*(?:resets?|you\\s+can\\s+try\\s+again)\\s+(?:on\\s+)?'
+    PREFIX + 'usage\\s+limit\\s*(reached)?[\\s·•.,:-]*(?:resets?|you\\s+can\\s+try\\s+again)\\s+(?:on\\s+)?'
     + '(?:(today|tomorrow)|(?:(' + DAYS.join('|') + ')[a-z]*\\.?,?\\s*)?(?:(' + MONTH + ')\\s+(\\d{1,2})(?!\\d|:)|(\\d{1,2})\\s+(' + MONTH + '))?(?:,?\\s+\\d{4})?)'
-    + ',?\\s*(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?(?!\\d)\\s*(?:([ap])\\.?\\s?m\\b)?', 'i');
+    + ',?\\s*(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?(?!\\d)(?:\\s*([ap])\\.?\\s?m\\b)?', 'i');
 
   function parseNotice(text) {
-    const m = text.trim().match(NOTICE);
-    if (!m) return null;
+    text = text.trim();
+    const m = text.match(NOTICE);
+    if (!m || !/^[^\S\n]*(?:$|[\n.·•(])/.test(text.slice(m[0].length))) return null;
     const [raw, reached, word, weekday, month1, day1, day2, month2, hour, minute, half] = m;
     let h = Number(hour);
     const min = Number(minute || 0);
@@ -138,11 +150,12 @@
   }
 
   // Text people write or Claude quotes must not be mistaken for the real notice.
-  const IGNORE = '#cac-panel,[data-testid="user-message"],[contenteditable="true"],nav,pre,code,blockquote,textarea,script,style';
+  const IGNORE = '#cac-panel,[data-testid="user-message"],[contenteditable="true"],nav,pre,code,blockquote,table,textarea,script,style'
+    + ',.standard-markdown,.progressive-markdown';
 
   // After the reset, Claude replaces the notice under the last reply with
   // "Stopped by a usage limit. You can try again now."
-  const STOPPED = /^.{0,10}?stopped\s+by\s+(?:an?|the|your)\s+usage\s+limit.{0,20}?try\s+again\s+now/is;
+  const STOPPED = /^stopped\s+by\s+(?:an?|the|your)\s+usage\s+limit\W{1,3}(?:you\s+can\s+)?try\s+again\s+now\.?\s*(?:try\s+again)?$/i;
 
   function findNotices() {
     let banner = null, inline = null, stopped = null;
@@ -166,6 +179,7 @@
     // A notice followed by a newer message belongs to an earlier limit.
     const messages = document.querySelectorAll('[data-testid="user-message"]');
     const last = messages[messages.length - 1];
+    lastMessage = last ? last.textContent : '';
     const current = el => !last || !(el.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (inline && !current(inline.el)) inline = null;
     return { reset: banner || inline, stopped: !!stopped && current(stopped) };
@@ -201,7 +215,12 @@
       return;
     }
 
-    if (!found) { if (force) setStatus('notFound'); return; }
+    if (!found) {
+      if (force) setStatus('notFound');
+      // The notice is gone and there is a newer message, so the chat goes on without a limit.
+      else if (pending() && target.after && lastMessage && lastMessage !== target.after) forget();
+      return;
+    }
     // An old notice can stay on the page after the reset. Do not read it as a new one.
     const same = job => job && (job.resetAt === found.resetAt
       || (job.notice === found.notice && now - job.resetAt < 18 * HOUR));
@@ -211,7 +230,7 @@
       // so it counts only for the first one where it appeared.
       if (found.banner && seen.some(j => j.chat !== chat() && same(j))) return;
     }
-    setTarget({ chat: chat(), notice: found.notice, resetAt: found.resetAt, done: false });
+    setTarget({ chat: chat(), notice: found.notice, resetAt: found.resetAt, done: false, after: lastMessage });
   }
 
   // Loads what is known about the chat that has just been opened.
