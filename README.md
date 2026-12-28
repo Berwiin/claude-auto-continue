@@ -25,6 +25,7 @@ A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit
 | ⏳ **Live countdown** | Shows how long is left until the message is sent |
 | ↔️ **Movable panel** | Drag it anywhere on the page, it remembers its place |
 | 🤏 **Compact mode** | Shrinks to a small bar with just the switch and the countdown |
+| 🧠 **Real notices only** | Nothing is scheduled until you actually hit the limit, text in the conversation is ignored |
 | 🕓 **Your own reset time** | Enter the time yourself whenever you want to |
 | ↻ **Detect again** | Checks the chat for the limit notice on demand |
 | 👆 **Manual button** | Sends `continue` right away with one click |
@@ -38,10 +39,6 @@ A tiny userscript for [Claude.ai](https://claude.ai/) that spots the usage limit
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. Open the **[userscript](https://raw.githubusercontent.com/TheBerwin/Claude-auto-continue/main/claude-auto-continue.user.js)** and confirm the installation.
 3. Refresh [Claude.ai](https://claude.ai/). The panel appears in the bottom right corner.
-
-### Updating from version 1
-
-Version 2 is published under a new username, so Tampermonkey may install it as a separate script. If you see **Claude Auto Continue** twice in the Tampermonkey dashboard, delete the one with the lower version number and refresh Claude. Your settings stay as they were.
 
 ## 🕹️ Usage
 
